@@ -1,9 +1,16 @@
-import type { Metadata } from "next";
-import Link from "next/link";
+import type { Metadata, Viewport } from "next";
 import { IBM_Plex_Sans, JetBrains_Mono, Space_Grotesk } from "next/font/google";
 import { ThemeProvider, THEME_INIT_SCRIPT } from "@/components/providers/ThemeProvider";
 import { Topbar } from "@/components/layout/Topbar";
+import { SuiteFooter } from "@/components/layout/SuiteFooter";
 import "./globals.css";
+
+export const viewport: Viewport = {
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#F5F4F0" },
+    { media: "(prefers-color-scheme: dark)", color: "#0E0F11" },
+  ],
+};
 
 const spaceGrotesk = Space_Grotesk({
   subsets: ["latin"],
@@ -52,45 +59,11 @@ export default function RootLayout({
         <ThemeProvider>
           <Topbar />
           <main className="flex-1">{children}</main>
-          <footer className="border-t border-border bg-surface">
-            <div className="mx-auto flex max-w-6xl flex-col gap-3 px-4 py-5 text-xs text-ink-secondary sm:flex-row sm:items-center sm:justify-between sm:px-6">
-              <div className="flex flex-wrap items-center gap-3 font-mono text-[11px] uppercase tracking-[0.05em]">
-                <span className="font-semibold text-ink">BYTESERIX</span>
-                <span className="text-border-strong">/</span>
-                <span className="tabular-nums text-ink-muted">ROADPRESS v1.0</span>
-                <span className="text-border-strong">/</span>
-                <span className="tabular-nums text-ink-muted">LOCAL · 0 KB SENT</span>
-              </div>
-
-              <div className="flex flex-wrap items-center gap-4 text-xs">
-                <Link href="/" className="transition-colors hover:text-ink">
-                  Showcase
-                </Link>
-                <Link href="/studio" className="transition-colors hover:text-ink">
-                  Studio
-                </Link>
-                <Link href="/cli" className="transition-colors hover:text-ink">
-                  CLI
-                </Link>
-                <a
-                  href="https://byteserix-hub.vercel.app"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="transition-colors hover:text-ink"
-                >
-                  Hub
-                </a>
-                <a
-                  href="https://github.com/byteserix/byteserix-roadmap"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="transition-colors hover:text-ink"
-                >
-                  GitHub
-                </a>
-              </div>
-            </div>
-          </footer>
+          <SuiteFooter
+            appId="roadmap"
+            moduleLabel="Roadpress v1.0"
+            repoUrl="https://github.com/byteserix/byteserix-roadmap"
+          />
         </ThemeProvider>
       </body>
     </html>

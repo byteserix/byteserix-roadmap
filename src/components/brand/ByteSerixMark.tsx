@@ -1,17 +1,17 @@
 import type { SVGProps } from "react";
 
-export interface ByteSerixMarkProps extends Omit<SVGProps<SVGSVGElement>, "width" | "height"> {
+export interface ByteSerixMarkProps extends SVGProps<SVGSVGElement> {
   size?: number;
   title?: string;
 }
 
 /**
- * Geometric stepped byte-matrix monogram rendered on a 24x24 pixel grid.
- * Uses currentColor for structural cells and var(--accent) for the active bit.
+ * Canonical geometric stepped byte-matrix monogram for ByteSerix.
+ * Uses currentColor for structural cells and var(--accent) for the active MSB bit.
  */
 export function ByteSerixMark({
   size = 24,
-  title = "ByteSerix",
+  title,
   className,
   ...props
 }: ByteSerixMarkProps) {
@@ -22,29 +22,31 @@ export function ByteSerixMark({
       viewBox="0 0 24 24"
       fill="none"
       xmlns="http://www.w3.org/2000/svg"
-      role="img"
-      aria-label={title}
+      role={title ? "img" : undefined}
+      aria-hidden={title ? undefined : true}
       className={className}
       {...props}
     >
-      {/* Row 0 */}
-      <rect x="2" y="2" width="4.5" height="4.5" rx="0.75" fill="currentColor" />
-      <rect x="7.5" y="2" width="4.5" height="4.5" rx="0.75" fill="currentColor" />
-      <rect x="13" y="2" width="4.5" height="4.5" rx="0.75" fill="currentColor" />
-      {/* Row 1 */}
-      <rect x="2" y="7.5" width="4.5" height="4.5" rx="0.75" fill="currentColor" />
-      <rect x="13" y="7.5" width="4.5" height="4.5" rx="0.75" fill="var(--accent)" />
-      <rect x="18.5" y="7.5" width="3.5" height="4.5" rx="0.75" fill="currentColor" opacity="0.35" />
-      {/* Row 2 */}
-      <rect x="2" y="13" width="4.5" height="4.5" rx="0.75" fill="currentColor" />
-      <rect x="7.5" y="13" width="4.5" height="4.5" rx="0.75" fill="currentColor" />
-      <rect x="13" y="13" width="4.5" height="4.5" rx="0.75" fill="currentColor" />
-      <rect x="18.5" y="13" width="3.5" height="4.5" rx="0.75" fill="var(--accent)" />
-      {/* Row 3 */}
-      <rect x="2" y="18.5" width="4.5" height="3.5" rx="0.75" fill="currentColor" />
-      <rect x="7.5" y="18.5" width="4.5" height="3.5" rx="0.75" fill="currentColor" />
-      <rect x="13" y="18.5" width="4.5" height="3.5" rx="0.75" fill="currentColor" />
-      <rect x="18.5" y="18.5" width="3.5" height="3.5" rx="0.75" fill="currentColor" />
+      {title ? <title>{title}</title> : null}
+      <rect x="2" y="2" width="5.5" height="5.5" rx="0.75" fill="currentColor" />
+      <rect x="9.25" y="2" width="5.5" height="5.5" rx="0.75" fill="currentColor" />
+      <rect x="16.5" y="2" width="5.5" height="5.5" rx="0.75" fill="var(--accent)" />
+
+      <rect x="2" y="9.25" width="5.5" height="5.5" rx="0.75" fill="currentColor" />
+      <rect x="9.25" y="9.25" width="5.5" height="5.5" rx="0.75" fill="var(--accent)" opacity="0.35" />
+      <rect x="16.5" y="9.25" width="5.5" height="5.5" rx="0.75" fill="currentColor" />
+
+      <rect x="2" y="16.5" width="5.5" height="5.5" rx="0.75" fill="currentColor" />
+      <rect x="9.25" y="16.5" width="5.5" height="5.5" rx="0.75" fill="currentColor" />
+      <rect
+        x="17.25"
+        y="17.25"
+        width="4"
+        height="4"
+        rx="0.5"
+        stroke="currentColor"
+        strokeWidth="1.5"
+      />
     </svg>
   );
 }
