@@ -1,4 +1,3 @@
-import type { Metadata } from "next";
 import Link from "next/link";
 import {
   ArrowRight,
@@ -16,10 +15,6 @@ import type { CompiledRoadmapDocument } from "@/lib/roadpress/types";
 import { ChangelogTimeline } from "@/components/roadmap/ChangelogTimeline";
 import { RoadmapBoard } from "@/components/roadmap/RoadmapBoard";
 import { MonoBadge, StatPill } from "@/components/ui/Primitives";
-
-export const metadata: Metadata = {
-  title: "Showcase",
-};
 
 const doc = byteserixLive as CompiledRoadmapDocument;
 
