@@ -1,5 +1,7 @@
 # ByteSerix Roadmap (`roadpress`)
 
+[![CI](https://github.com/byteserix/byteserix-roadmap/actions/workflows/ci.yml/badge.svg)](https://github.com/byteserix/byteserix-roadmap/actions/workflows/ci.yml)
+
 Local-first CLI and browser studio that compiles Obsidian Markdown roadmaps and changelogs into public artifacts. Write your project plan and build-in-public log once in Markdown, then export four deterministic formats without sending data to a server.
 
 **Live:** [https://byteserix-roadmap.vercel.app](https://byteserix-roadmap.vercel.app)
