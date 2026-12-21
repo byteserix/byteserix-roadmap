@@ -2,6 +2,8 @@
 
 Local-first CLI and browser studio that compiles Obsidian Markdown roadmaps and changelogs into public artifacts. Write your project plan and build-in-public log once in Markdown, then export four deterministic formats without sending data to a server.
 
+**Live:** [https://byteserix-roadmap.vercel.app](https://byteserix-roadmap.vercel.app)
+
 ## Export Formats
 
 Running `roadpress build` or exporting from the Web Studio produces four artifacts:
