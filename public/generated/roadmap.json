@@ -1,0 +1,528 @@
+{
+  "schema": "roadpress/v1",
+  "generatedAt": "2026-12-21T00:00:00Z",
+  "meta": {
+    "title": "ByteSerix Hub & DevToolbox",
+    "tags": [
+      "byteserix",
+      "devtoolbox",
+      "yol-haritasi"
+    ],
+    "repo": "byteserix/byteserix-hub",
+    "liveUrl": "https://byteserix-hub.vercel.app",
+    "siteUrl": "https://byteserix-roadmap.vercel.app",
+    "updatedAt": "2026-12-21",
+    "status": "active"
+  },
+  "stats": {
+    "phaseCount": 3,
+    "shippedPhases": 1,
+    "activePhases": 0,
+    "plannedPhases": 2,
+    "totalTasks": 20,
+    "doneTasks": 9,
+    "openTasks": 11,
+    "progressPercent": 45,
+    "changelogEntries": 1,
+    "commitCount": 8
+  },
+  "phases": [
+    {
+      "id": "phase-01-v1-0-mvp",
+      "index": "01",
+      "heading": "Faz 1 — v1.0 MVP (Tamamlandı)",
+      "title": "v1.0 MVP",
+      "status": "shipped",
+      "items": [
+        {
+          "id": "phase-01-v1-0-mvp-item-1",
+          "text": "GitHub deposu (`byteserix/byteserix-hub`) ve ilk iskelet (`30f90c6`)",
+          "done": true,
+          "commits": [
+            "30f90c6"
+          ],
+          "links": [],
+          "line": 25
+        },
+        {
+          "id": "phase-01-v1-0-mvp-item-2",
+          "text": "Tasarım token'ları ve araç kayıt defteri (`083d0be`)",
+          "done": true,
+          "commits": [
+            "083d0be"
+          ],
+          "links": [],
+          "line": 26
+        },
+        {
+          "id": "phase-01-v1-0-mvp-item-3",
+          "text": "Ana kabuk: `Topbar`, `ToolboxSidebar`, `CommandPalette`, `ThemeProvider`, `FavoritesProvider`, `Primitives` (`6508b83`)",
+          "done": true,
+          "commits": [
+            "6508b83"
+          ],
+          "links": [],
+          "line": 27
+        },
+        {
+          "id": "phase-01-v1-0-mvp-item-4",
+          "text": "Hub (`/`), Araç Dizini (`/tools`) ve Yol Haritası (`/roadmap`) sayfaları (`6508b83`)",
+          "done": true,
+          "commits": [
+            "6508b83"
+          ],
+          "links": [],
+          "line": 28
+        },
+        {
+          "id": "phase-01-v1-0-mvp-item-5",
+          "text": "8 saf TypeScript araç motoru (`src/lib/tools/*.ts`) ve Vitest birim testleri — 38/38 geçti (`af0f2c5`)",
+          "done": true,
+          "commits": [
+            "af0f2c5"
+          ],
+          "links": [],
+          "line": 29
+        },
+        {
+          "id": "phase-01-v1-0-mvp-item-6",
+          "text": "8 araç arayüzü (`/tools/<slug>`) (`afc477e`, `41d6ea8`)",
+          "done": true,
+          "commits": [
+            "afc477e",
+            "41d6ea8"
+          ],
+          "links": [],
+          "line": 30
+        },
+        {
+          "id": "phase-01-v1-0-mvp-item-7",
+          "text": "Kalite kapıları ve canlı tarayıcı QA: `typecheck`, `lint`, `test`, `build` (14/14 sayfa) ve QA düzeltmeleri (`5d7c4b4`)",
+          "done": true,
+          "commits": [
+            "5d7c4b4"
+          ],
+          "links": [],
+          "line": 31
+        },
+        {
+          "id": "phase-01-v1-0-mvp-item-8",
+          "text": "v1.0 `README.md` ve MIT `LICENSE` (`dd99dc7`)",
+          "done": true,
+          "commits": [
+            "dd99dc7"
+          ],
+          "links": [],
+          "line": 32
+        },
+        {
+          "id": "phase-01-v1-0-mvp-item-9",
+          "text": "Canlı deploy (`https://byteserix-hub.vercel.app`, Vercel `byte-serix`)",
+          "done": true,
+          "commits": [],
+          "links": [],
+          "line": 33
+        },
+        {
+          "id": "phase-01-v1-0-mvp-item-10",
+          "text": "İlk lansman paylaşımı (build-in-public)",
+          "done": false,
+          "commits": [],
+          "links": [],
+          "line": 34
+        }
+      ],
+      "doneCount": 9,
+      "totalCount": 10,
+      "progressPercent": 90,
+      "summary": "Hedef: Güvenilir, hızlı, tamamen test edilmiş 8 temel araç ve tutarlı bir tasarım sistemiyle ilk herkese açık sürüm.",
+      "milestone": "M1 — Tamamlandı: Tüm 8 araç `LOCAL · 0 KB SENT` garantisiyle doğrulandı, 38/38 birim test ve tarayıcı denetiminden geçti."
+    },
+    {
+      "id": "phase-02-ux-power-features",
+      "index": "02",
+      "heading": "Faz 2 — UX & Power Features (Planlanan)",
+      "title": "UX & Power Features",
+      "status": "planned",
+      "items": [
+        {
+          "id": "phase-02-ux-power-features-item-1",
+          "text": "PWA / offline çalışma desteği (uçakta veya izole ağda erişim)",
+          "done": false,
+          "commits": [],
+          "links": [],
+          "line": 42
+        },
+        {
+          "id": "phase-02-ux-power-features-item-2",
+          "text": "Araç bazlı klavye kısayolları ve son kullanılan girdilerin opsiyonel yerel geçmişi (`localStorage`)",
+          "done": false,
+          "commits": [],
+          "links": [],
+          "line": 43
+        },
+        {
+          "id": "phase-02-ux-power-features-item-3",
+          "text": "URL fragment (`#...`) tabanlı yerel paylaşım (sunucuya veri gitmeden durum aktarımı)",
+          "done": false,
+          "commits": [],
+          "links": [],
+          "line": 44
+        },
+        {
+          "id": "phase-02-ux-power-features-item-4",
+          "text": "Dosya sürükle-bırak (JSON/YAML/TOML/Diff için) ve tek tık indirme",
+          "done": false,
+          "commits": [],
+          "links": [],
+          "line": 45
+        },
+        {
+          "id": "phase-02-ux-power-features-item-5",
+          "text": "Yeni araç adayları: SQL Formatter, Color Contrast / Token Checker, CIDR / IP Calculator, Markdown Table Builder",
+          "done": false,
+          "commits": [],
+          "links": [],
+          "line": 46
+        },
+        {
+          "id": "phase-02-ux-power-features-item-6",
+          "text": "Otomatik GitHub Actions CI hattı (PR'larda lint/test/typecheck)",
+          "done": false,
+          "commits": [],
+          "links": [],
+          "line": 47
+        }
+      ],
+      "doneCount": 0,
+      "totalCount": 6,
+      "progressPercent": 0,
+      "summary": "Hedef: Günlük tekrar kullanım hızını artıran çevrimdışı ve güç kullanıcı özellikleri.",
+      "milestone": "M2: Offline çalışan, dosya girdi/çıktısı destekleyen v1.5 sürümü."
+    },
+    {
+      "id": "phase-03-ekosistem-byteserix-suite-entegrasyonu",
+      "index": "03",
+      "heading": "Faz 3 — Ekosistem & ByteSerix Suite Entegrasyonu (Ufuk)",
+      "title": "Ekosistem & ByteSerix Suite Entegrasyonu",
+      "status": "planned",
+      "items": [
+        {
+          "id": "phase-03-ekosistem-byteserix-suite-entegrasyonu-item-1",
+          "text": "Hub katalogunun yeni açık kaynak ByteSerix araçlarıyla genişletilmesi",
+          "done": false,
+          "commits": [],
+          "links": [],
+          "line": 55
+        },
+        {
+          "id": "phase-03-ekosistem-byteserix-suite-entegrasyonu-item-2",
+          "text": "Obsidian -> Public Roadmap & Changelog üreticisinin `/roadmap` sayfasını beslemesi",
+          "done": false,
+          "commits": [],
+          "links": [],
+          "line": 56
+        },
+        {
+          "id": "phase-03-ekosistem-byteserix-suite-entegrasyonu-item-3",
+          "text": "Ortak tasarım token paketinin (Drafting Paper / Carbon Bench) projeler arası paylaşılması",
+          "done": false,
+          "commits": [],
+          "links": [],
+          "line": 57
+        },
+        {
+          "id": "phase-03-ekosistem-byteserix-suite-entegrasyonu-item-4",
+          "text": "CLI / masaüstü eşlenik sürümlerin (gerekirse Tauri veya hafif CLI) değerlendirilmesi",
+          "done": false,
+          "commits": [],
+          "links": [],
+          "line": 58
+        }
+      ],
+      "doneCount": 0,
+      "totalCount": 4,
+      "progressPercent": 0,
+      "summary": "Hedef: DevToolbox'ı ByteSerix Suite araçlarıyla aynı tasarım dili ve tek merkez altında buluşturmak.",
+      "milestone": "M3: Birden fazla bağımsız aracın tek bir tutarlı mühendislik ekosistemi olarak yayınlanması."
+    }
+  ],
+  "changelog": [
+    {
+      "id": "2026-12-21-v1-0-mvp-tamamlandi",
+      "date": "2026-12-21",
+      "title": "v1.0 MVP Tamamlandı",
+      "sections": [
+        {
+          "title": "Tamamlananlar",
+          "category": "added",
+          "items": [
+            {
+              "id": "2026-12-21-v1-0-mvp-tamamlandi-added-1-1",
+              "text": "**8 Atomic Commit & GitHub Push (`main`):** `https://github.com/byteserix/byteserix-hub`",
+              "done": true,
+              "commits": [],
+              "links": [],
+              "line": 21
+            },
+            {
+              "id": "2026-12-21-v1-0-mvp-tamamlandi-added-1-2",
+              "text": "`30f90c6` — `chore: scaffold byteserix-hub with Next.js, TypeScript, Tailwind, and Vitest`",
+              "done": true,
+              "commits": [
+                "30f90c6"
+              ],
+              "links": [],
+              "line": 22
+            },
+            {
+              "id": "2026-12-21-v1-0-mvp-tamamlandi-added-1-3",
+              "text": "`083d0be` — `feat(core): define ByteSerix design tokens and DevToolbox registry`",
+              "done": true,
+              "commits": [
+                "083d0be"
+              ],
+              "links": [],
+              "line": 23
+            },
+            {
+              "id": "2026-12-21-v1-0-mvp-tamamlandi-added-1-4",
+              "text": "`6508b83` — `feat(hub): implement ByteSerix design system, hub pages, workbench shell, and Ctrl+K palette`",
+              "done": true,
+              "commits": [
+                "6508b83"
+              ],
+              "links": [],
+              "line": 24
+            },
+            {
+              "id": "2026-12-21-v1-0-mvp-tamamlandi-added-1-5",
+              "text": "`af0f2c5` — `feat(engines): add pure client-side engines and Vitest suites for all 8 DevToolbox tools`",
+              "done": true,
+              "commits": [
+                "af0f2c5"
+              ],
+              "links": [],
+              "line": 25
+            },
+            {
+              "id": "2026-12-21-v1-0-mvp-tamamlandi-added-1-6",
+              "text": "`afc477e` — `feat(tools): add UI for Format Converter, JWT Inspector, Regex Tester, and Cron Builder`",
+              "done": true,
+              "commits": [
+                "afc477e"
+              ],
+              "links": [],
+              "line": 26
+            },
+            {
+              "id": "2026-12-21-v1-0-mvp-tamamlandi-added-1-7",
+              "text": "`41d6ea8` — `feat(tools): add UI for Encoder, Generators, Text/JSON Diff, and Timestamp Converter`",
+              "done": true,
+              "commits": [
+                "41d6ea8"
+              ],
+              "links": [],
+              "line": 27
+            },
+            {
+              "id": "2026-12-21-v1-0-mvp-tamamlandi-added-1-8",
+              "text": "`5d7c4b4` — `fix(tools): resolve RegexTool hydration mismatch, Timestamp microsecond label, and duplicate page titles`",
+              "done": true,
+              "commits": [
+                "5d7c4b4"
+              ],
+              "links": [],
+              "line": 28
+            },
+            {
+              "id": "2026-12-21-v1-0-mvp-tamamlandi-added-1-9",
+              "text": "`dd99dc7` — `docs: add README and MIT license for ByteSerix Hub`",
+              "done": true,
+              "commits": [
+                "dd99dc7"
+              ],
+              "links": [],
+              "line": 29
+            },
+            {
+              "id": "2026-12-21-v1-0-mvp-tamamlandi-added-1-10",
+              "text": "**Doğrulama Kapıları:**",
+              "done": true,
+              "commits": [],
+              "links": [],
+              "line": 30
+            },
+            {
+              "id": "2026-12-21-v1-0-mvp-tamamlandi-added-1-11",
+              "text": "`pnpm typecheck` (`tsc --noEmit`): 0 hata",
+              "done": true,
+              "commits": [],
+              "links": [],
+              "line": 31
+            },
+            {
+              "id": "2026-12-21-v1-0-mvp-tamamlandi-added-1-12",
+              "text": "`pnpm lint` (`eslint`): 0 hata, 0 uyarı",
+              "done": true,
+              "commits": [],
+              "links": [],
+              "line": 32
+            },
+            {
+              "id": "2026-12-21-v1-0-mvp-tamamlandi-added-1-13",
+              "text": "`pnpm test` (`vitest run`): **8/8 dosya, 38/38 test geçti**",
+              "done": true,
+              "commits": [],
+              "links": [],
+              "line": 33
+            },
+            {
+              "id": "2026-12-21-v1-0-mvp-tamamlandi-added-1-14",
+              "text": "`pnpm build` (`next build`): **14/14 statik sayfa** üretildi",
+              "done": true,
+              "commits": [],
+              "links": [],
+              "line": 34
+            },
+            {
+              "id": "2026-12-21-v1-0-mvp-tamamlandi-added-1-15",
+              "text": "Canlı Tarayıcı QA (`http://localhost:3000`): Light (*Drafting Paper*) & Dark (*Carbon Bench*) temaları, `Ctrl+K` komut paleti, `/tools/jwt` örnek doğrulama ve 11 rotanın tamamında sıfır yatay taşma ve sıfır konsol/hydration hatası doğrulandı.",
+              "done": true,
+              "commits": [],
+              "links": [],
+              "line": 35
+            },
+            {
+              "id": "2026-12-21-v1-0-mvp-tamamlandi-added-1-16",
+              "text": "**Düzeltmeler (QA Sonrası):**",
+              "done": true,
+              "commits": [],
+              "links": [],
+              "line": 36
+            },
+            {
+              "id": "2026-12-21-v1-0-mvp-tamamlandi-added-1-17",
+              "text": "`/tools/regex` içinde SSR/client `performance.now()` kaynaklı React #418 hydration uyuşmazlığı `mounted` guard ile giderildi.",
+              "done": true,
+              "commits": [],
+              "links": [],
+              "line": 37
+            },
+            {
+              "id": "2026-12-21-v1-0-mvp-tamamlandi-added-1-18",
+              "text": "`/tools/timestamp` kartlarında CSS `uppercase` nedeniyle `Unix µs` -> `UNIX ΜS` çakışması `UNIX (µs)` (lowercase `µs`) olarak düzeltildi.",
+              "done": true,
+              "commits": [],
+              "links": [],
+              "line": 38
+            },
+            {
+              "id": "2026-12-21-v1-0-mvp-tamamlandi-added-1-19",
+              "text": "`/tools/encode`, `/tools/generators`, `/tools/diff` ve `/tools/timestamp` sayfalarında çift `ByteSerix` `<title>` eki kaldırıldı.",
+              "done": true,
+              "commits": [],
+              "links": [],
+              "line": 39
+            },
+            {
+              "id": "2026-12-21-v1-0-mvp-tamamlandi-added-1-20",
+              "text": "**Dokümantasyon & Lisans:** Depo köküne `README.md` ve MIT `LICENSE` eklendi.",
+              "done": true,
+              "commits": [],
+              "links": [],
+              "line": 40
+            },
+            {
+              "id": "2026-12-21-v1-0-mvp-tamamlandi-added-1-21",
+              "text": "**Canlı Yayın (Vercel — `byte-serix`):**",
+              "done": true,
+              "commits": [],
+              "links": [],
+              "line": 42
+            },
+            {
+              "id": "2026-12-21-v1-0-mvp-tamamlandi-added-1-22",
+              "text": "Production URL: `https://byteserix-hub.vercel.app`",
+              "done": true,
+              "commits": [],
+              "links": [],
+              "line": 43
+            },
+            {
+              "id": "2026-12-21-v1-0-mvp-tamamlandi-added-1-23",
+              "text": "Deployment: `https://byteserix-19utpdjye-byte-serix.vercel.app` (`READY`, 58s, `iad1`, 14/14 statik sayfa)",
+              "done": true,
+              "commits": [],
+              "links": [],
+              "line": 44
+            },
+            {
+              "id": "2026-12-21-v1-0-mvp-tamamlandi-added-1-24",
+              "text": "Not: Otomatik `git push` deploy için GitHub'da Vercel App (`https://github.com/apps/vercel`) kurulabilir.",
+              "done": true,
+              "commits": [],
+              "links": [],
+              "line": 45
+            }
+          ]
+        },
+        {
+          "title": "Alınan Kararlar",
+          "category": "decisions",
+          "items": [
+            {
+              "id": "2026-12-21-v1-0-mvp-tamamlandi-decisions-2-1",
+              "text": "Tüm araçlarda sıfır sunucu iletişimi (`LOCAL · 0 KB SENT`) ilkesi korundu.",
+              "done": true,
+              "commits": [],
+              "links": [],
+              "line": 48
+            },
+            {
+              "id": "2026-12-21-v1-0-mvp-tamamlandi-decisions-2-2",
+              "text": "Kriptografik işlemler ek kütüphane yerine `globalThis.crypto` / `crypto.subtle` üzerinden yürütüldü.",
+              "done": true,
+              "commits": [],
+              "links": [],
+              "line": 49
+            },
+            {
+              "id": "2026-12-21-v1-0-mvp-tamamlandi-decisions-2-3",
+              "text": "Arayüz metinleri teknik İngilizce, Obsidian HQ ve çalışma notları Türkçe tutuldu.",
+              "done": true,
+              "commits": [],
+              "links": [],
+              "line": 50
+            }
+          ]
+        },
+        {
+          "title": "Sonraki Adım",
+          "category": "notes",
+          "items": [
+            {
+              "id": "2026-12-21-v1-0-mvp-tamamlandi-notes-3-1",
+              "text": "Vercel veya benzeri statik/edge platforma canlı deploy, ardından Faz 2 (PWA/offline, URL `#hash` paylaşımı, dosya sürükle-bırak).",
+              "done": true,
+              "commits": [],
+              "links": [],
+              "line": 53
+            }
+          ]
+        }
+      ],
+      "commits": [
+        "30f90c6",
+        "083d0be",
+        "6508b83",
+        "af0f2c5",
+        "afc477e",
+        "41d6ea8",
+        "5d7c4b4",
+        "dd99dc7"
+      ]
+    }
+  ],
+  "warnings": []
+}

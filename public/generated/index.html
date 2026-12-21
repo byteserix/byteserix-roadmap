@@ -1,0 +1,715 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>ByteSerix Hub &amp; DevToolbox — RoadPress</title>
+  
+  <style>
+    :root {
+      color-scheme: light;
+      --bg: #F5F4F0;
+      --surface: #FFFFFF;
+      --surface-subtle: #ECEAE3;
+      --border: #DCD9D0;
+      --border-strong: #B8B3A6;
+      --ink: #141413;
+      --ink-secondary: #57554F;
+      --ink-muted: #8A867C;
+      --accent: #E04F16;
+      --accent-soft: rgba(224, 79, 22, 0.10);
+      --ok: #15803D;
+      --ok-soft: rgba(21, 128, 61, 0.12);
+      --warn: #B45309;
+      --warn-soft: rgba(180, 83, 9, 0.12);
+      --info: #1D4ED8;
+      --info-soft: rgba(29, 78, 216, 0.12);
+      --font-display: "Space Grotesk", ui-sans-serif, system-ui, -apple-system, sans-serif;
+      --font-sans: "IBM Plex Sans", ui-sans-serif, system-ui, -apple-system, sans-serif;
+      --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    }
+    html.dark {
+      color-scheme: dark;
+      --bg: #0E0F11;
+      --surface: #15171A;
+      --surface-subtle: #1C1F24;
+      --border: #282C33;
+      --border-strong: #3B414C;
+      --ink: #F2F1ED;
+      --ink-secondary: #A1A09A;
+      --ink-muted: #6C6B66;
+      --accent: #F25F29;
+      --accent-soft: rgba(242, 95, 41, 0.14);
+      --ok: #22C55E;
+      --ok-soft: rgba(34, 197, 94, 0.14);
+      --warn: #F59E0B;
+      --warn-soft: rgba(245, 158, 11, 0.14);
+      --info: #60A5FA;
+      --info-soft: rgba(96, 165, 250, 0.14);
+    }
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: var(--font-sans);
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+    }
+    .tabular-nums { font-variant-numeric: tabular-nums; }
+    .topbar {
+      border-bottom: 1px solid var(--border);
+      background: var(--surface);
+      background-image:
+        linear-gradient(to right, var(--border) 1px, transparent 1px),
+        linear-gradient(to bottom, var(--border) 1px, transparent 1px);
+      background-size: 32px 32px;
+    }
+    .container {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 0 20px;
+    }
+    .topbar-inner {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      padding: 14px 20px;
+      background: var(--surface);
+      border-left: 1px solid var(--border);
+      border-right: 1px solid var(--border);
+    }
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: var(--ink);
+    }
+    .brand-dot {
+      width: 8px;
+      height: 8px;
+      background: var(--accent);
+      display: inline-block;
+    }
+    .controls {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .btn {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 500;
+      padding: 6px 10px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--ink-secondary);
+      cursor: pointer;
+      border-radius: 4px;
+    }
+    .btn:hover { border-color: var(--border-strong); color: var(--ink); }
+    .btn.active {
+      background: var(--ink);
+      color: var(--surface);
+      border-color: var(--ink);
+    }
+    .hero {
+      padding: 36px 20px 28px;
+      border-left: 1px solid var(--border);
+      border-right: 1px solid var(--border);
+      background: var(--surface);
+    }
+    .hero h1 {
+      margin: 0 0 10px;
+      font-family: var(--font-display);
+      font-size: clamp(1.6rem, 3vw, 2.25rem);
+      line-height: 1.15;
+      letter-spacing: -0.02em;
+    }
+    .hero-desc {
+      margin: 0 0 16px;
+      color: var(--ink-secondary);
+      max-width: 68ch;
+      font-size: 0.98rem;
+    }
+    .meta-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+      font-family: var(--font-mono);
+      font-size: 12px;
+    }
+    .meta-link {
+      color: var(--accent);
+      text-decoration: none;
+      border-bottom: 1px solid transparent;
+    }
+    .meta-link:hover { border-bottom-color: var(--accent); }
+    .tag-pill {
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      color: var(--ink-secondary);
+      padding: 2px 8px;
+      border-radius: 3px;
+      font-size: 11px;
+      font-family: var(--font-mono);
+    }
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      border: 1px solid var(--border);
+      background: var(--surface);
+      margin-top: 24px;
+    }
+    .kpi {
+      padding: 16px;
+      border-right: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+    }
+    .kpi-label {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--ink-muted);
+    }
+    .kpi-value {
+      margin-top: 4px;
+      font-family: var(--font-display);
+      font-size: 1.5rem;
+      font-weight: 600;
+      color: var(--ink);
+    }
+    main { padding: 28px 0 64px; }
+    .section-block { margin-top: 36px; }
+    .section-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+    .section-header h2 {
+      margin: 0;
+      font-family: var(--font-display);
+      font-size: 1.25rem;
+    }
+    .section-count {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--ink-muted);
+    }
+    .filter-bar {
+      display: inline-flex;
+      gap: 6px;
+    }
+    .phase-card, .cl-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 20px;
+      margin-bottom: 16px;
+    }
+    .phase-head {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+    .phase-title-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+    .phase-index {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--ink-muted);
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      padding: 2px 7px;
+      border-radius: 3px;
+    }
+    .phase-head h2 {
+      margin: 0;
+      font-family: var(--font-display);
+      font-size: 1.15rem;
+    }
+    .phase-metrics {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--ink-secondary);
+    }
+    .status-badge {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      padding: 2px 8px;
+      border-radius: 3px;
+    }
+    .status-shipped { background: var(--ok-soft); color: var(--ok); }
+    .status-active { background: var(--accent-soft); color: var(--accent); }
+    .status-planned { background: var(--surface-subtle); color: var(--ink-secondary); }
+    .progress-track {
+      height: 5px;
+      background: var(--surface-subtle);
+      margin: 14px 0;
+      overflow: hidden;
+    }
+    .progress-fill { height: 100%; }
+    .status-bg-shipped { background: var(--ok); }
+    .status-bg-active { background: var(--accent); }
+    .status-bg-planned { background: var(--ink-muted); }
+    .phase-summary, .cl-summary {
+      margin: 0 0 14px;
+      color: var(--ink-secondary);
+      font-size: 0.92rem;
+    }
+    .task-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      border-top: 1px solid var(--border);
+    }
+    .task-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 9px 0;
+      border-bottom: 1px solid var(--border);
+      font-size: 0.93rem;
+    }
+    .task-row.hidden { display: none; }
+    .task-check {
+      flex: 0 0 18px;
+      height: 18px;
+      margin-top: 2px;
+      border: 1px solid var(--border-strong);
+      border-radius: 3px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+      line-height: 1;
+      color: var(--surface);
+      background: var(--surface);
+    }
+    .task-done .task-check {
+      background: var(--ok);
+      border-color: var(--ok);
+    }
+    .task-done .task-body { color: var(--ink-secondary); }
+    .task-body { flex: 1; min-width: 0; }
+    code {
+      font-family: var(--font-mono);
+      font-size: 0.85em;
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      padding: 1px 5px;
+      border-radius: 3px;
+    }
+    .commit-list {
+      display: inline-flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      margin-left: 8px;
+      vertical-align: middle;
+    }
+    .commit-pill {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      padding: 1px 6px;
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      color: var(--ink-secondary);
+      text-decoration: none;
+      border-radius: 3px;
+    }
+    a.commit-pill:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+    .milestone {
+      margin-top: 14px;
+      padding: 10px 12px;
+      background: var(--surface-subtle);
+      border-left: 3px solid var(--accent);
+      font-size: 0.88rem;
+      color: var(--ink-secondary);
+    }
+    .cl-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      gap: 12px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 14px;
+    }
+    .cl-date {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--accent);
+    }
+    .cl-head h3 {
+      margin: 0;
+      font-family: var(--font-display);
+      font-size: 1.1rem;
+    }
+    .cl-section { margin-top: 14px; }
+    .cl-section-head {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+    .cl-section-head h4 {
+      margin: 0;
+      font-size: 0.92rem;
+      font-weight: 600;
+    }
+    .cat-badge {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      padding: 2px 6px;
+      border-radius: 3px;
+    }
+    .cat-added { background: var(--ok-soft); color: var(--ok); }
+    .cat-changed { background: var(--info-soft); color: var(--info); }
+    .cat-fixed { background: var(--warn-soft); color: var(--warn); }
+    .cat-decisions { background: var(--accent-soft); color: var(--accent); }
+    .cat-notes { background: var(--surface-subtle); color: var(--ink-secondary); }
+    .cl-list {
+      margin: 0;
+      padding-left: 20px;
+      font-size: 0.92rem;
+    }
+    .cl-item { margin-bottom: 6px; }
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 20px 0 40px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--ink-muted);
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="container">
+      <div class="topbar-inner">
+        <div class="brand"><span class="brand-dot"></span>RoadPress</div>
+        <div class="controls">
+          <button type="button" class="btn" id="theme-toggle" aria-label="Toggle color theme">Theme: Light</button>
+        </div>
+      </div>
+      <div class="hero">
+        <h1>ByteSerix Hub &amp; DevToolbox</h1>
+        
+        <div class="meta-row">
+          <a class="meta-link" href="https://github.com/byteserix/byteserix-hub" target="_blank" rel="noopener noreferrer">GitHub: byteserix/byteserix-hub</a><span>&middot;</span><a class="meta-link" href="https://byteserix-hub.vercel.app" target="_blank" rel="noopener noreferrer">Live App</a><span>&middot;</span><a class="meta-link" href="https://byteserix-roadmap.vercel.app" target="_blank" rel="noopener noreferrer">Website</a>
+          <span class="tag-pill">byteserix</span><span class="tag-pill">devtoolbox</span><span class="tag-pill">yol-haritasi</span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="kpi-grid">
+      <div class="kpi">
+        <div class="kpi-label">Progress</div>
+        <div class="kpi-value tabular-nums">45%</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-label">Phases</div>
+        <div class="kpi-value tabular-nums">1/3</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-label">Tasks Done</div>
+        <div class="kpi-value tabular-nums">9/20</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-label">Changelog</div>
+        <div class="kpi-value tabular-nums">1</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-label">Commits</div>
+        <div class="kpi-value tabular-nums">8</div>
+      </div>
+    </div>
+
+    <section class="section-block" id="roadmap">
+      <div class="section-header">
+        <h2>Roadmap Phases</h2>
+        <div class="filter-bar" role="group" aria-label="Filter roadmap tasks">
+          <button type="button" class="btn active" data-filter="all">All (20)</button>
+          <button type="button" class="btn" data-filter="done">Done (9)</button>
+          <button type="button" class="btn" data-filter="open">Open (11)</button>
+        </div>
+      </div>
+      <section class="phase-card" id="phase-01-v1-0-mvp">
+        <div class="phase-head">
+          <div class="phase-title-row">
+            <span class="phase-index">01</span>
+            <h2>v1.0 MVP</h2>
+            <span class="status-badge status-shipped">Shipped</span>
+          </div>
+          <div class="phase-metrics tabular-nums">9/10 &middot; 90%</div>
+        </div>
+        <div class="progress-track" role="progressbar" aria-valuenow="90" aria-valuemin="0" aria-valuemax="100">
+          <div class="progress-fill status-bg-shipped" style="width: 90%"></div>
+        </div>
+        <p class="phase-summary">Hedef: Güvenilir, hızlı, tamamen test edilmiş 8 temel araç ve tutarlı bir tasarım sistemiyle ilk herkese açık sürüm.</p>
+        <ul class="task-list">
+          <li class="task-row task-done" data-task="done">
+            <span class="task-check" aria-hidden="true">&#10003;</span>
+            <span class="task-body">GitHub deposu (<code>byteserix/byteserix-hub</code>) ve ilk iskelet (<code>30f90c6</code>)<span class="commit-list"><a class="commit-pill" href="https://github.com/byteserix/byteserix-hub/commit/30f90c6" target="_blank" rel="noopener noreferrer">30f90c6</a></span></span>
+          </li>
+<li class="task-row task-done" data-task="done">
+            <span class="task-check" aria-hidden="true">&#10003;</span>
+            <span class="task-body">Tasarım token&#39;ları ve araç kayıt defteri (<code>083d0be</code>)<span class="commit-list"><a class="commit-pill" href="https://github.com/byteserix/byteserix-hub/commit/083d0be" target="_blank" rel="noopener noreferrer">083d0be</a></span></span>
+          </li>
+<li class="task-row task-done" data-task="done">
+            <span class="task-check" aria-hidden="true">&#10003;</span>
+            <span class="task-body">Ana kabuk: <code>Topbar</code>, <code>ToolboxSidebar</code>, <code>CommandPalette</code>, <code>ThemeProvider</code>, <code>FavoritesProvider</code>, <code>Primitives</code> (<code>6508b83</code>)<span class="commit-list"><a class="commit-pill" href="https://github.com/byteserix/byteserix-hub/commit/6508b83" target="_blank" rel="noopener noreferrer">6508b83</a></span></span>
+          </li>
+<li class="task-row task-done" data-task="done">
+            <span class="task-check" aria-hidden="true">&#10003;</span>
+            <span class="task-body">Hub (<code>/</code>), Araç Dizini (<code>/tools</code>) ve Yol Haritası (<code>/roadmap</code>) sayfaları (<code>6508b83</code>)<span class="commit-list"><a class="commit-pill" href="https://github.com/byteserix/byteserix-hub/commit/6508b83" target="_blank" rel="noopener noreferrer">6508b83</a></span></span>
+          </li>
+<li class="task-row task-done" data-task="done">
+            <span class="task-check" aria-hidden="true">&#10003;</span>
+            <span class="task-body">8 saf TypeScript araç motoru (<code>src/lib/tools/*.ts</code>) ve Vitest birim testleri — 38/38 geçti (<code>af0f2c5</code>)<span class="commit-list"><a class="commit-pill" href="https://github.com/byteserix/byteserix-hub/commit/af0f2c5" target="_blank" rel="noopener noreferrer">af0f2c5</a></span></span>
+          </li>
+<li class="task-row task-done" data-task="done">
+            <span class="task-check" aria-hidden="true">&#10003;</span>
+            <span class="task-body">8 araç arayüzü (<code>/tools/&lt;slug&gt;</code>) (<code>afc477e</code>, <code>41d6ea8</code>)<span class="commit-list"><a class="commit-pill" href="https://github.com/byteserix/byteserix-hub/commit/afc477e" target="_blank" rel="noopener noreferrer">afc477e</a><a class="commit-pill" href="https://github.com/byteserix/byteserix-hub/commit/41d6ea8" target="_blank" rel="noopener noreferrer">41d6ea8</a></span></span>
+          </li>
+<li class="task-row task-done" data-task="done">
+            <span class="task-check" aria-hidden="true">&#10003;</span>
+            <span class="task-body">Kalite kapıları ve canlı tarayıcı QA: <code>typecheck</code>, <code>lint</code>, <code>test</code>, <code>build</code> (14/14 sayfa) ve QA düzeltmeleri (<code>5d7c4b4</code>)<span class="commit-list"><a class="commit-pill" href="https://github.com/byteserix/byteserix-hub/commit/5d7c4b4" target="_blank" rel="noopener noreferrer">5d7c4b4</a></span></span>
+          </li>
+<li class="task-row task-done" data-task="done">
+            <span class="task-check" aria-hidden="true">&#10003;</span>
+            <span class="task-body">v1.0 <code>README.md</code> ve MIT <code>LICENSE</code> (<code>dd99dc7</code>)<span class="commit-list"><a class="commit-pill" href="https://github.com/byteserix/byteserix-hub/commit/dd99dc7" target="_blank" rel="noopener noreferrer">dd99dc7</a></span></span>
+          </li>
+<li class="task-row task-done" data-task="done">
+            <span class="task-check" aria-hidden="true">&#10003;</span>
+            <span class="task-body">Canlı deploy (<code>https://byteserix-hub.vercel.app</code>, Vercel <code>byte-serix</code>)</span>
+          </li>
+<li class="task-row task-open" data-task="open">
+            <span class="task-check" aria-hidden="true"></span>
+            <span class="task-body">İlk lansman paylaşımı (build-in-public)</span>
+          </li>
+        </ul>
+        <div class="milestone"><strong>Milestone:</strong> M1 — Tamamlandı: Tüm 8 araç <code>LOCAL · 0 KB SENT</code> garantisiyle doğrulandı, 38/38 birim test ve tarayıcı denetiminden geçti.</div>
+      </section>
+<section class="phase-card" id="phase-02-ux-power-features">
+        <div class="phase-head">
+          <div class="phase-title-row">
+            <span class="phase-index">02</span>
+            <h2>UX &amp; Power Features</h2>
+            <span class="status-badge status-planned">Planned</span>
+          </div>
+          <div class="phase-metrics tabular-nums">0/6 &middot; 0%</div>
+        </div>
+        <div class="progress-track" role="progressbar" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100">
+          <div class="progress-fill status-bg-planned" style="width: 0%"></div>
+        </div>
+        <p class="phase-summary">Hedef: Günlük tekrar kullanım hızını artıran çevrimdışı ve güç kullanıcı özellikleri.</p>
+        <ul class="task-list">
+          <li class="task-row task-open" data-task="open">
+            <span class="task-check" aria-hidden="true"></span>
+            <span class="task-body">PWA / offline çalışma desteği (uçakta veya izole ağda erişim)</span>
+          </li>
+<li class="task-row task-open" data-task="open">
+            <span class="task-check" aria-hidden="true"></span>
+            <span class="task-body">Araç bazlı klavye kısayolları ve son kullanılan girdilerin opsiyonel yerel geçmişi (<code>localStorage</code>)</span>
+          </li>
+<li class="task-row task-open" data-task="open">
+            <span class="task-check" aria-hidden="true"></span>
+            <span class="task-body">URL fragment (<code>#...</code>) tabanlı yerel paylaşım (sunucuya veri gitmeden durum aktarımı)</span>
+          </li>
+<li class="task-row task-open" data-task="open">
+            <span class="task-check" aria-hidden="true"></span>
+            <span class="task-body">Dosya sürükle-bırak (JSON/YAML/TOML/Diff için) ve tek tık indirme</span>
+          </li>
+<li class="task-row task-open" data-task="open">
+            <span class="task-check" aria-hidden="true"></span>
+            <span class="task-body">Yeni araç adayları: SQL Formatter, Color Contrast / Token Checker, CIDR / IP Calculator, Markdown Table Builder</span>
+          </li>
+<li class="task-row task-open" data-task="open">
+            <span class="task-check" aria-hidden="true"></span>
+            <span class="task-body">Otomatik GitHub Actions CI hattı (PR&#39;larda lint/test/typecheck)</span>
+          </li>
+        </ul>
+        <div class="milestone"><strong>Milestone:</strong> M2: Offline çalışan, dosya girdi/çıktısı destekleyen v1.5 sürümü.</div>
+      </section>
+<section class="phase-card" id="phase-03-ekosistem-byteserix-suite-entegrasyonu">
+        <div class="phase-head">
+          <div class="phase-title-row">
+            <span class="phase-index">03</span>
+            <h2>Ekosistem &amp; ByteSerix Suite Entegrasyonu</h2>
+            <span class="status-badge status-planned">Planned</span>
+          </div>
+          <div class="phase-metrics tabular-nums">0/4 &middot; 0%</div>
+        </div>
+        <div class="progress-track" role="progressbar" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100">
+          <div class="progress-fill status-bg-planned" style="width: 0%"></div>
+        </div>
+        <p class="phase-summary">Hedef: DevToolbox&#39;ı ByteSerix Suite araçlarıyla aynı tasarım dili ve tek merkez altında buluşturmak.</p>
+        <ul class="task-list">
+          <li class="task-row task-open" data-task="open">
+            <span class="task-check" aria-hidden="true"></span>
+            <span class="task-body">Hub katalogunun yeni açık kaynak ByteSerix araçlarıyla genişletilmesi</span>
+          </li>
+<li class="task-row task-open" data-task="open">
+            <span class="task-check" aria-hidden="true"></span>
+            <span class="task-body">Obsidian -&gt; Public Roadmap &amp; Changelog üreticisinin <code>/roadmap</code> sayfasını beslemesi</span>
+          </li>
+<li class="task-row task-open" data-task="open">
+            <span class="task-check" aria-hidden="true"></span>
+            <span class="task-body">Ortak tasarım token paketinin (Drafting Paper / Carbon Bench) projeler arası paylaşılması</span>
+          </li>
+<li class="task-row task-open" data-task="open">
+            <span class="task-check" aria-hidden="true"></span>
+            <span class="task-body">CLI / masaüstü eşlenik sürümlerin (gerekirse Tauri veya hafif CLI) değerlendirilmesi</span>
+          </li>
+        </ul>
+        <div class="milestone"><strong>Milestone:</strong> M3: Birden fazla bağımsız aracın tek bir tutarlı mühendislik ekosistemi olarak yayınlanması.</div>
+      </section>
+    </section>
+
+    <section class="section-block" id="changelog">
+          <div class="section-header">
+            <h2>Changelog</h2>
+            <span class="section-count tabular-nums">1 entry</span>
+          </div>
+          <article class="cl-card" id="2026-12-21-v1-0-mvp-tamamlandi">
+        <header class="cl-head">
+          <time class="cl-date tabular-nums" datetime="2026-12-21">2026-12-21</time>
+          <h3>v1.0 MVP Tamamlandı</h3>
+        </header>
+        
+        <div class="cl-section">
+            <div class="cl-section-head">
+              <span class="cat-badge cat-added">Added</span>
+              <h4>Tamamlananlar</h4>
+            </div>
+            <ul class="cl-list"><li class="cl-item"><strong>8 Atomic Commit &amp; GitHub Push (<code>main</code>):</strong> <code>https://github.com/byteserix/byteserix-hub</code></li>
+<li class="cl-item"><code>30f90c6</code> — <code>chore: scaffold byteserix-hub with Next.js, TypeScript, Tailwind, and Vitest</code><span class="commit-list"><a class="commit-pill" href="https://github.com/byteserix/byteserix-hub/commit/30f90c6" target="_blank" rel="noopener noreferrer">30f90c6</a></span></li>
+<li class="cl-item"><code>083d0be</code> — <code>feat(core): define ByteSerix design tokens and DevToolbox registry</code><span class="commit-list"><a class="commit-pill" href="https://github.com/byteserix/byteserix-hub/commit/083d0be" target="_blank" rel="noopener noreferrer">083d0be</a></span></li>
+<li class="cl-item"><code>6508b83</code> — <code>feat(hub): implement ByteSerix design system, hub pages, workbench shell, and Ctrl+K palette</code><span class="commit-list"><a class="commit-pill" href="https://github.com/byteserix/byteserix-hub/commit/6508b83" target="_blank" rel="noopener noreferrer">6508b83</a></span></li>
+<li class="cl-item"><code>af0f2c5</code> — <code>feat(engines): add pure client-side engines and Vitest suites for all 8 DevToolbox tools</code><span class="commit-list"><a class="commit-pill" href="https://github.com/byteserix/byteserix-hub/commit/af0f2c5" target="_blank" rel="noopener noreferrer">af0f2c5</a></span></li>
+<li class="cl-item"><code>afc477e</code> — <code>feat(tools): add UI for Format Converter, JWT Inspector, Regex Tester, and Cron Builder</code><span class="commit-list"><a class="commit-pill" href="https://github.com/byteserix/byteserix-hub/commit/afc477e" target="_blank" rel="noopener noreferrer">afc477e</a></span></li>
+<li class="cl-item"><code>41d6ea8</code> — <code>feat(tools): add UI for Encoder, Generators, Text/JSON Diff, and Timestamp Converter</code><span class="commit-list"><a class="commit-pill" href="https://github.com/byteserix/byteserix-hub/commit/41d6ea8" target="_blank" rel="noopener noreferrer">41d6ea8</a></span></li>
+<li class="cl-item"><code>5d7c4b4</code> — <code>fix(tools): resolve RegexTool hydration mismatch, Timestamp microsecond label, and duplicate page titles</code><span class="commit-list"><a class="commit-pill" href="https://github.com/byteserix/byteserix-hub/commit/5d7c4b4" target="_blank" rel="noopener noreferrer">5d7c4b4</a></span></li>
+<li class="cl-item"><code>dd99dc7</code> — <code>docs: add README and MIT license for ByteSerix Hub</code><span class="commit-list"><a class="commit-pill" href="https://github.com/byteserix/byteserix-hub/commit/dd99dc7" target="_blank" rel="noopener noreferrer">dd99dc7</a></span></li>
+<li class="cl-item"><strong>Doğrulama Kapıları:</strong></li>
+<li class="cl-item"><code>pnpm typecheck</code> (<code>tsc --noEmit</code>): 0 hata</li>
+<li class="cl-item"><code>pnpm lint</code> (<code>eslint</code>): 0 hata, 0 uyarı</li>
+<li class="cl-item"><code>pnpm test</code> (<code>vitest run</code>): <strong>8/8 dosya, 38/38 test geçti</strong></li>
+<li class="cl-item"><code>pnpm build</code> (<code>next build</code>): <strong>14/14 statik sayfa</strong> üretildi</li>
+<li class="cl-item">Canlı Tarayıcı QA (<code>http://localhost:3000</code>): Light (<em>Drafting Paper</em>) &amp; Dark (<em>Carbon Bench</em>) temaları, <code>Ctrl+K</code> komut paleti, <code>/tools/jwt</code> örnek doğrulama ve 11 rotanın tamamında sıfır yatay taşma ve sıfır konsol/hydration hatası doğrulandı.</li>
+<li class="cl-item"><strong>Düzeltmeler (QA Sonrası):</strong></li>
+<li class="cl-item"><code>/tools/regex</code> içinde SSR/client <code>performance.now()</code> kaynaklı React #418 hydration uyuşmazlığı <code>mounted</code> guard ile giderildi.</li>
+<li class="cl-item"><code>/tools/timestamp</code> kartlarında CSS <code>uppercase</code> nedeniyle <code>Unix µs</code> -&gt; <code>UNIX ΜS</code> çakışması <code>UNIX (µs)</code> (lowercase <code>µs</code>) olarak düzeltildi.</li>
+<li class="cl-item"><code>/tools/encode</code>, <code>/tools/generators</code>, <code>/tools/diff</code> ve <code>/tools/timestamp</code> sayfalarında çift <code>ByteSerix</code> <code>&lt;title&gt;</code> eki kaldırıldı.</li>
+<li class="cl-item"><strong>Dokümantasyon &amp; Lisans:</strong> Depo köküne <code>README.md</code> ve MIT <code>LICENSE</code> eklendi.</li>
+<li class="cl-item"><strong>Canlı Yayın (Vercel — <code>byte-serix</code>):</strong></li>
+<li class="cl-item">Production URL: <code>https://byteserix-hub.vercel.app</code></li>
+<li class="cl-item">Deployment: <code>https://byteserix-19utpdjye-byte-serix.vercel.app</code> (<code>READY</code>, 58s, <code>iad1</code>, 14/14 statik sayfa)</li>
+<li class="cl-item">Not: Otomatik <code>git push</code> deploy için GitHub&#39;da Vercel App (<code>https://github.com/apps/vercel</code>) kurulabilir.</li></ul>
+          </div>
+<div class="cl-section">
+            <div class="cl-section-head">
+              <span class="cat-badge cat-decisions">Decisions</span>
+              <h4>Alınan Kararlar</h4>
+            </div>
+            <ul class="cl-list"><li class="cl-item">Tüm araçlarda sıfır sunucu iletişimi (<code>LOCAL · 0 KB SENT</code>) ilkesi korundu.</li>
+<li class="cl-item">Kriptografik işlemler ek kütüphane yerine <code>globalThis.crypto</code> / <code>crypto.subtle</code> üzerinden yürütüldü.</li>
+<li class="cl-item">Arayüz metinleri teknik İngilizce, Obsidian HQ ve çalışma notları Türkçe tutuldu.</li></ul>
+          </div>
+<div class="cl-section">
+            <div class="cl-section-head">
+              <span class="cat-badge cat-notes">Notes</span>
+              <h4>Sonraki Adım</h4>
+            </div>
+            <ul class="cl-list"><li class="cl-item">Vercel veya benzeri statik/edge platforma canlı deploy, ardından Faz 2 (PWA/offline, URL <code>#hash</code> paylaşımı, dosya sürükle-bırak).</li></ul>
+          </div>
+      </article>
+        </section>
+
+    <footer>
+      <span>Schema: roadpress/v1 &middot; Generated 2026-12-21</span>
+      <span>Built with ByteSerix RoadPress (static HTML, zero external requests)</span>
+    </footer>
+  </main>
+
+  <script>
+    (function () {
+      var root = document.documentElement;
+      var toggle = document.getElementById("theme-toggle");
+      function applyTheme(mode) {
+        if (mode === "dark") {
+          root.classList.add("dark");
+          if (toggle) toggle.textContent = "Theme: Dark";
+        } else {
+          root.classList.remove("dark");
+          if (toggle) toggle.textContent = "Theme: Light";
+        }
+      }
+      var stored = "light";
+      try {
+        stored = window.localStorage.getItem("roadpress-theme") || "light";
+      } catch (_err) {}
+      applyTheme(stored);
+      if (toggle) {
+        toggle.addEventListener("click", function () {
+          var next = root.classList.contains("dark") ? "light" : "dark";
+          applyTheme(next);
+          try {
+            window.localStorage.setItem("roadpress-theme", next);
+          } catch (_err) {}
+        });
+      }
+      var buttons = document.querySelectorAll("[data-filter]");
+      var tasks = document.querySelectorAll("[data-task]");
+      for (var i = 0; i < buttons.length; i += 1) {
+        buttons[i].addEventListener("click", function () {
+          var mode = this.getAttribute("data-filter");
+          for (var j = 0; j < buttons.length; j += 1) {
+            buttons[j].classList.toggle("active", buttons[j] === this);
+          }
+          for (var k = 0; k < tasks.length; k += 1) {
+            var state = tasks[k].getAttribute("data-task");
+            var visible = mode === "all" || mode === state;
+            tasks[k].classList.toggle("hidden", !visible);
+          }
+        });
+      }
+    })();
+  </script>
+</body>
+</html>
