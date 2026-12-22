@@ -1,9 +1,11 @@
 import { stripMarkdownFormatting } from "./markdown";
+import { renderThemeCssOverrides, resolveThemeConfig } from "./theme";
 import type {
   ChangelogCategory,
   CompiledRoadmapDocument,
   ExportBundle,
   PhaseStatus,
+  ThemeConfig,
 } from "./types";
 
 const CATEGORY_LABELS: Record<ChangelogCategory, string> = {
@@ -127,7 +129,12 @@ export function exportRoadmapJson(doc: CompiledRoadmapDocument): string {
  * Generates a self-contained, zero-external-script HTML5 roadmap page
  * styled in the ByteSerix Precision Workbench design system.
  */
-export function exportStandaloneHtml(doc: CompiledRoadmapDocument): string {
+export function exportStandaloneHtml(
+  doc: CompiledRoadmapDocument,
+  themeOverride?: Partial<ThemeConfig>,
+): string {
+  const theme = resolveThemeConfig(themeOverride ?? doc.meta.theme);
+  const themeCss = renderThemeCssOverrides(theme);
   const repoSlug = normalizeRepoSlug(doc.meta.repo);
   const liveUrl = sanitizeUrl(doc.meta.liveUrl);
   const siteUrl = sanitizeUrl(doc.meta.siteUrl);
@@ -667,6 +674,7 @@ export function exportStandaloneHtml(doc: CompiledRoadmapDocument): string {
       flex-wrap: wrap;
       gap: 12px;
     }
+    ${themeCss}
   </style>
 </head>
 <body>
@@ -679,7 +687,7 @@ export function exportStandaloneHtml(doc: CompiledRoadmapDocument): string {
         </div>
       </div>
       <div class="hero">
-        <h1>${title}</h1>
+        <h1>${title}${doc.meta.version ? ` <span class="tag-pill">v${escapeHtml(doc.meta.version.replace(/^v/, ""))}</span>` : ""}</h1>
         ${description ? `<p class="hero-desc">${description}</p>` : ""}
         <div class="meta-row">
           ${linksHtml.join("<span>&middot;</span>")}
@@ -746,7 +754,7 @@ export function exportStandaloneHtml(doc: CompiledRoadmapDocument): string {
           if (toggle) toggle.textContent = "Theme: Light";
         }
       }
-      var stored = "light";
+      var stored = "${theme.defaultMode}";
       try {
         stored = window.localStorage.getItem("roadpress-theme") || "light";
       } catch (_err) {}
@@ -841,7 +849,7 @@ export function exportReleaseMarkdown(doc: CompiledRoadmapDocument): string {
   const repoSlug = normalizeRepoSlug(doc.meta.repo);
   const lines: string[] = [];
 
-  lines.push(`# ${doc.meta.title}`);
+  lines.push(`# ${doc.meta.title}${doc.meta.version ? ` (v${doc.meta.version.replace(/^v/, "")})` : ""}`);
   lines.push("");
 
   if (doc.meta.description) {
@@ -932,13 +940,75 @@ export function exportReleaseMarkdown(doc: CompiledRoadmapDocument): string {
 }
 
 /**
+ * Generates a valid Atom 1.0 XML feed from changelog entries.
+ */
+export function exportChangelogAtom(doc: CompiledRoadmapDocument): string {
+  const siteBase = (sanitizeUrl(doc.meta.siteUrl ?? doc.meta.liveUrl) ?? "https://example.com").replace(/\/+$/, "");
+  const feedUrl = `${siteBase}/atom.xml`;
+  const updated = doc.generatedAt;
+  const feedTitle = `${doc.meta.title} Changelog`;
+
+  const entriesXml = doc.changelog
+    .map((entry) => {
+      const entryUrl = `${siteBase}/#${entry.id}`;
+      const entryUpdated = /^\d{4}-\d{2}-\d{2}$/.test(entry.date)
+        ? `${entry.date}T00:00:00Z`
+        : entry.date;
+      const summaryLines: string[] = [];
+      if (entry.summary) {
+        summaryLines.push(stripMarkdownFormatting(entry.summary));
+      }
+      for (const section of entry.sections) {
+        summaryLines.push(`${section.title}:`);
+        for (const item of section.items) {
+          summaryLines.push(`- ${stripMarkdownFormatting(item.text)}`);
+        }
+      }
+      const summaryText = summaryLines.join("\n").trim();
+      const categoriesXml = Array.from(
+        new Set(entry.sections.map((s) => s.category)),
+      )
+        .map((cat) => `    <category term="${escapeXml(cat)}" label="${escapeXml(CATEGORY_LABELS[cat])}" />`)
+        .join("\n");
+
+      return `  <entry>
+    <title>${escapeXml(`${entry.date} — ${entry.title}`)}</title>
+    <id>${escapeXml(entryUrl)}</id>
+    <link href="${escapeXml(entryUrl)}" rel="alternate" type="text/html" />
+    <updated>${escapeXml(entryUpdated)}</updated>
+${categoriesXml ? `${categoriesXml}\n` : ""}    <summary type="text">${escapeXml(summaryText)}</summary>
+  </entry>`;
+    })
+    .join("\n");
+
+  return `<?xml version="1.0" encoding="UTF-8"?>
+<feed xmlns="http://www.w3.org/2005/Atom">
+  <title>${escapeXml(feedTitle)}</title>
+  <subtitle>${escapeXml(doc.meta.description ?? `Public roadmap and changelog feed for ${doc.meta.title}.`)}</subtitle>
+  <id>${escapeXml(siteBase)}/</id>
+  <link href="${escapeXml(siteBase)}/" rel="alternate" type="text/html" />
+  <link href="${escapeXml(feedUrl)}" rel="self" type="application/atom+xml" />
+  <updated>${escapeXml(updated)}</updated>
+  <author>
+    <name>${escapeXml(doc.meta.title)}</name>
+  </author>
+${entriesXml}
+</feed>
+`;
+}
+
+/**
  * Produces all RoadPress export formats in a single bundle.
  */
-export function exportAllBundles(doc: CompiledRoadmapDocument): ExportBundle {
+export function exportAllBundles(
+  doc: CompiledRoadmapDocument,
+  options?: { theme?: Partial<ThemeConfig> },
+): ExportBundle {
   return {
     json: exportRoadmapJson(doc),
-    html: exportStandaloneHtml(doc),
+    html: exportStandaloneHtml(doc, options?.theme),
     rss: exportChangelogRss(doc),
+    atom: exportChangelogAtom(doc),
     markdown: exportReleaseMarkdown(doc),
   };
 }
