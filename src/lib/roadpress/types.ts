@@ -1,5 +1,18 @@
 export type PhaseStatus = "shipped" | "active" | "planned";
 
+export type Visibility = "public" | "private" | "internal";
+
+export type Audience = "public" | "all";
+
+export type ThemePresetId = "workbench" | "slate" | "forest" | "amber";
+
+export interface ThemeConfig {
+  preset: ThemePresetId;
+  accent?: string;
+  defaultMode?: "light" | "dark";
+  radius?: "sharp" | "rounded";
+}
+
 export type ChangelogCategory =
   | "added"
   | "changed"
@@ -20,6 +33,9 @@ export interface RoadmapItem {
   commits: string[];
   links: string[];
   line: number;
+  category?: string;
+  visibility?: Visibility;
+  issueNumber?: number;
 }
 
 export interface RoadmapPhase {
@@ -34,6 +50,8 @@ export interface RoadmapPhase {
   doneCount: number;
   totalCount: number;
   progressPercent: number;
+  category?: string;
+  visibility?: Visibility;
 }
 
 export interface ChangelogSection {
@@ -49,6 +67,8 @@ export interface ChangelogEntry {
   summary?: string;
   sections: ChangelogSection[];
   commits: string[];
+  version?: string;
+  visibility?: Visibility;
 }
 
 export interface ProjectMeta {
@@ -60,6 +80,9 @@ export interface ProjectMeta {
   updatedAt?: string;
   tags: string[];
   status?: string;
+  version?: string;
+  visibility?: Visibility;
+  theme?: ThemeConfig;
 }
 
 export interface RoadmapStats {
@@ -73,6 +96,9 @@ export interface RoadmapStats {
   progressPercent: number;
   changelogEntries: number;
   commitCount: number;
+  categories?: Record<string, number>;
+  hiddenPrivateCount?: number;
+  latestVersion?: string;
 }
 
 export interface CompiledRoadmapDocument {
@@ -89,6 +115,7 @@ export interface ExportBundle {
   html: string;
   json: string;
   rss: string;
+  atom: string;
   markdown: string;
 }
 
@@ -97,4 +124,6 @@ export interface CompileInput {
   changelogMarkdown?: string;
   meta?: Partial<ProjectMeta>;
   generatedAt?: string;
+  audience?: Audience;
+  theme?: Partial<ThemeConfig>;
 }

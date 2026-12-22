@@ -5,6 +5,9 @@ import {
   resolveWikilinks,
   slugify,
 } from "./markdown";
+import { extractSemverFromText } from "./semver";
+import { isThemePresetId, isValidHexColor } from "./theme";
+import { filterDocumentByAudience } from "./visibility";
 import type {
   ChangelogCategory,
   ChangelogEntry,
@@ -17,6 +20,8 @@ import type {
   RoadmapItem,
   RoadmapPhase,
   RoadmapStats,
+  ThemeConfig,
+  Visibility,
 } from "./types";
 
 export interface ParsedRoadmap {
@@ -82,6 +87,69 @@ function asStringArray(value: unknown): string[] {
   return [];
 }
 
+const VISIBILITY_MARKER_RE =
+  /(?:^|\s)(?:\[(private|internal|public)\]|#(private|internal|public))(?=$|\s)/i;
+const CATEGORY_MARKER_RE =
+  /(?:^|\s)(?:\[(feature|bug|infra|docs|design|security|cli|api)\]|#cat:([a-z0-9-]+))(?=$|\s)/i;
+const ISSUE_NUMBER_RE = /(?:^|\s)#(\d+)\b/;
+
+function extractMarkers(rawText: string): {
+  text: string;
+  visibility?: Visibility;
+  category?: string;
+  issueNumber?: number;
+} {
+  let working = rawText;
+  let visibility: Visibility | undefined;
+  let category: string | undefined;
+  let issueNumber: number | undefined;
+
+  const visMatch = VISIBILITY_MARKER_RE.exec(working);
+  if (visMatch) {
+    visibility = (visMatch[1] ?? visMatch[2]).toLowerCase() as Visibility;
+    working = working.replace(visMatch[0], " ");
+  }
+
+  const catMatch = CATEGORY_MARKER_RE.exec(working);
+  if (catMatch) {
+    category = (catMatch[1] ?? catMatch[2]).toLowerCase();
+    working = working.replace(catMatch[0], " ");
+  }
+
+  const issueMatch = ISSUE_NUMBER_RE.exec(working);
+  if (issueMatch) {
+    issueNumber = Number.parseInt(issueMatch[1], 10);
+  }
+
+  if (visibility || category) {
+    working = working.replace(/\s{2,}/g, " ").trim();
+  }
+
+  return { text: working, visibility, category, issueNumber };
+}
+
+function parseThemeFromFrontmatter(raw: unknown): ThemeConfig | undefined {
+  if (!raw || typeof raw !== "object" || Array.isArray(raw)) {
+    if (typeof raw === "string" && isThemePresetId(raw.trim())) {
+      return { preset: raw.trim() as ThemeConfig["preset"] };
+    }
+    return undefined;
+  }
+  const obj = raw as Record<string, unknown>;
+  const preset = isThemePresetId(obj.preset) ? obj.preset : "workbench";
+  const cfg: ThemeConfig = { preset };
+  if (isValidHexColor(typeof obj.accent === "string" ? obj.accent : undefined)) {
+    cfg.accent = (obj.accent as string).trim();
+  }
+  if (obj.defaultMode === "light" || obj.defaultMode === "dark") {
+    cfg.defaultMode = obj.defaultMode;
+  }
+  if (obj.radius === "sharp" || obj.radius === "rounded") {
+    cfg.radius = obj.radius;
+  }
+  return cfg;
+}
+
 function extractMetaFromFrontmatter(frontmatter: Record<string, unknown>): Partial<ProjectMeta> {
   const meta: Partial<ProjectMeta> = {};
   const title = asTrimmedString(frontmatter.title);
@@ -93,6 +161,9 @@ function extractMetaFromFrontmatter(frontmatter: Record<string, unknown>): Parti
     frontmatter.updatedAt ?? frontmatter.updated_at ?? frontmatter.date,
   );
   const status = asTrimmedString(frontmatter.status);
+  const version = asTrimmedString(frontmatter.version);
+  const visibilityRaw = asTrimmedString(frontmatter.visibility)?.toLowerCase();
+  const theme = parseThemeFromFrontmatter(frontmatter.theme);
   const tags = asStringArray(frontmatter.tags);
 
   if (title) meta.title = title;
@@ -102,6 +173,15 @@ function extractMetaFromFrontmatter(frontmatter: Record<string, unknown>): Parti
   if (siteUrl) meta.siteUrl = siteUrl;
   if (updatedAt) meta.updatedAt = updatedAt;
   if (status) meta.status = status;
+  if (version) meta.version = version;
+  if (
+    visibilityRaw === "public" ||
+    visibilityRaw === "private" ||
+    visibilityRaw === "internal"
+  ) {
+    meta.visibility = visibilityRaw;
+  }
+  if (theme) meta.theme = theme;
   if (tags.length > 0) meta.tags = tags;
 
   return meta;
@@ -242,10 +322,15 @@ function buildItem(
   done: boolean,
   line: number,
 ): RoadmapItem {
-  const { text: resolved, links } = resolveWikilinks(rawText);
+  const markers = extractMarkers(rawText);
+  const { text: resolved, links } = resolveWikilinks(markers.text);
   const text = cleanObsidianInline(resolved);
   const commits = extractCommitShas(rawText);
-  return { id, text, done, commits, links, line };
+  const item: RoadmapItem = { id, text, done, commits, links, line };
+  if (markers.category) item.category = markers.category;
+  if (markers.visibility) item.visibility = markers.visibility;
+  if (markers.issueNumber !== undefined) item.issueNumber = markers.issueNumber;
+  return item;
 }
 
 /**
@@ -291,7 +376,8 @@ export function parseRoadmapMarkdown(markdown: string): ParsedRoadmap {
         phases.push(currentPhase);
       }
       phaseCounter += 1;
-      const parsed = parsePhaseHeading(h2Match[1], phaseCounter);
+      const headingMarkers = extractMarkers(h2Match[1]);
+      const parsed = parsePhaseHeading(headingMarkers.text, phaseCounter);
       currentPhase = {
         id: createUniquePhaseId(parsed.id, usedPhaseIds),
         index: parsed.index,
@@ -303,6 +389,8 @@ export function parseRoadmapMarkdown(markdown: string): ParsedRoadmap {
         totalCount: 0,
         progressPercent: 0,
       };
+      if (headingMarkers.category) currentPhase.category = headingMarkers.category;
+      if (headingMarkers.visibility) currentPhase.visibility = headingMarkers.visibility;
       currentSummaryDone = false;
       continue;
     }
@@ -468,7 +556,10 @@ export function parseChangelogMarkdown(markdown: string): ParsedChangelog {
       }
 
       const date = datedMatch[1];
-      const title = datedMatch[2] ? cleanObsidianInline(datedMatch[2]) : date;
+      const rawEntryTitle = datedMatch[2] ? cleanObsidianInline(datedMatch[2]) : date;
+      const entryMarkers = extractMarkers(rawEntryTitle);
+      const title = entryMarkers.text || date;
+      const version = extractSemverFromText(title);
       const baseId = `${date}-${slugify(title) || "entry"}`;
       let id = baseId;
       let suffix = 2;
@@ -485,6 +576,8 @@ export function parseChangelogMarkdown(markdown: string): ParsedChangelog {
         sections: [],
         commits: [],
       };
+      if (version) currentEntry.version = version;
+      if (entryMarkers.visibility) currentEntry.visibility = entryMarkers.visibility;
       continue;
     }
 
@@ -559,16 +652,25 @@ function computeStats(phases: RoadmapPhase[], changelog: ChangelogEntry[]): Road
   const progressPercent = totalTasks > 0 ? Math.round((doneTasks / totalTasks) * 100) : 0;
 
   const commitLists: string[][] = [];
+  const categories: Record<string, number> = {};
   for (const phase of phases) {
+    if (phase.category) {
+      categories[phase.category] = (categories[phase.category] ?? 0) + 1;
+    }
     for (const item of phase.items) {
       if (item.commits.length > 0) commitLists.push(item.commits);
+      if (item.category) {
+        categories[item.category] = (categories[item.category] ?? 0) + 1;
+      }
     }
   }
   for (const entry of changelog) {
     if (entry.commits.length > 0) commitLists.push(entry.commits);
   }
 
-  return {
+  const latestVersion = changelog.find((e) => e.version)?.version;
+
+  const stats: RoadmapStats = {
     phaseCount,
     shippedPhases,
     activePhases,
@@ -580,6 +682,9 @@ function computeStats(phases: RoadmapPhase[], changelog: ChangelogEntry[]): Road
     changelogEntries: changelog.length,
     commitCount: collectUniqueCommits(commitLists).length,
   };
+  if (Object.keys(categories).length > 0) stats.categories = categories;
+  if (latestVersion) stats.latestVersion = latestVersion;
+  return stats;
 }
 
 /**
@@ -627,6 +732,27 @@ export function compileRoadpress(input: CompileInput): CompiledRoadmapDocument {
     latestChangelogDate ??
     parsedChangelog.meta.updatedAt;
   const status = input.meta?.status ?? parsedRoadmap.meta.status ?? parsedChangelog.meta.status;
+  const version =
+    input.meta?.version ??
+    parsedRoadmap.meta.version ??
+    parsedChangelog.meta.version ??
+    parsedChangelog.entries.find((e) => e.version)?.version;
+  const visibility =
+    input.meta?.visibility ??
+    parsedRoadmap.meta.visibility ??
+    parsedChangelog.meta.visibility;
+  const mergedTheme: ThemeConfig | undefined = input.theme
+    ? {
+        preset:
+          input.theme.preset ??
+          input.meta?.theme?.preset ??
+          parsedRoadmap.meta.theme?.preset ??
+          "workbench",
+        ...parsedRoadmap.meta.theme,
+        ...input.meta?.theme,
+        ...input.theme,
+      }
+    : input.meta?.theme ?? parsedRoadmap.meta.theme ?? parsedChangelog.meta.theme;
 
   if (description) meta.description = description;
   if (repo) meta.repo = repo;
@@ -634,6 +760,9 @@ export function compileRoadpress(input: CompileInput): CompiledRoadmapDocument {
   if (siteUrl) meta.siteUrl = siteUrl;
   if (updatedAt) meta.updatedAt = updatedAt;
   if (status) meta.status = status;
+  if (version) meta.version = version;
+  if (visibility) meta.visibility = visibility;
+  if (mergedTheme) meta.theme = mergedTheme;
 
   const generatedAtSource =
     input.generatedAt ??
@@ -646,7 +775,7 @@ export function compileRoadpress(input: CompileInput): CompiledRoadmapDocument {
   const stats = computeStats(parsedRoadmap.phases, parsedChangelog.entries);
   const warnings: ParseWarning[] = [...parsedRoadmap.warnings, ...parsedChangelog.warnings];
 
-  return {
+  const doc: CompiledRoadmapDocument = {
     schema: "roadpress/v1",
     generatedAt,
     meta,
@@ -655,4 +784,6 @@ export function compileRoadpress(input: CompileInput): CompiledRoadmapDocument {
     changelog: parsedChangelog.entries,
     warnings,
   };
+
+  return filterDocumentByAudience(doc, input.audience ?? "public");
 }
