@@ -238,6 +238,14 @@ export function ChangelogTimeline({
                         <Calendar className="h-3 w-3 text-ink-muted" aria-hidden="true" />
                         {entry.date}
                       </span>
+                      {entry.version ? (
+                        <MonoBadge tone="accent" className="tabular-nums">
+                          v{entry.version.replace(/^v/, "")}
+                        </MonoBadge>
+                      ) : null}
+                      {entry.visibility === "private" || entry.visibility === "internal" ? (
+                        <MonoBadge tone="warn">{entry.visibility}</MonoBadge>
+                      ) : null}
                       <h3 className="font-display text-base font-semibold tracking-[-0.01em] text-ink">
                         {entry.title}
                       </h3>

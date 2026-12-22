@@ -9,9 +9,12 @@ import {
   type DragEvent,
 } from "react";
 import {
+  ChevronDown,
+  ChevronUp,
   ExternalLink,
   FileCode2,
   FileText,
+  GitBranch,
   Trash2,
   Upload,
   X,
@@ -35,14 +38,32 @@ import {
   StatPill,
   type BadgeTone,
 } from "@/components/ui/Primitives";
+import {
+  generateChangelogFromCommits,
+  generateChangelogFromRoadmap,
+  suggestBumpFromCommitRecords,
+  type CommitRecord,
+} from "@/lib/roadpress/changelog-gen";
 import { exportAllBundles } from "@/lib/roadpress/exporters";
+import {
+  fetchGitHubIssues,
+  fetchGitHubReleases,
+  formatGitHubReleasePayload,
+  issuesToRoadmapMarkdown,
+  releasesToChangelogMarkdown,
+} from "@/lib/roadpress/github";
 import { compileRoadpress } from "@/lib/roadpress/parser";
 import { STUDIO_PRESETS, type StudioPreset } from "@/lib/roadpress/presets";
+import { bumpSemver, type SemverBumpKind } from "@/lib/roadpress/semver";
+import { THEME_PRESETS } from "@/lib/roadpress/theme";
+import type { Audience, ThemeConfig, ThemePresetId } from "@/lib/roadpress/types";
+import { validateRoadpressMarkdown } from "@/lib/roadpress/validator";
 
 type SourceTab = "roadmap" | "changelog";
 type OutputPaneTab = "preview" | "export";
-type ExportFormat = "html" | "json" | "rss" | "markdown";
+type ExportFormat = "html" | "json" | "rss" | "atom" | "markdown";
 type HtmlViewMode = "code" | "rendered";
+type ToolTab = "github" | "changelog" | "release";
 
 interface MetaFormState {
   title: string;
@@ -50,7 +71,13 @@ interface MetaFormState {
   repo: string;
   liveUrl: string;
   siteUrl: string;
+  version: string;
 }
+
+const SAMPLE_COMMITS = `a1b2c3d feat(parser): add inline category tags and private item filtering
+e4f5a6b feat(feeds): emit Atom 1.0 XML feed alongside RSS 2.0
+c7d8e9f fix(validator): catch unclosed fenced code blocks and invalid dates
+112233a docs: document JSON API endpoints and GitHub Actions release flow`;
 
 interface UploadNotice {
   tone: BadgeTone;
@@ -89,9 +116,14 @@ const EXPORT_META: Record<
     mimeType: "application/json;charset=utf-8",
   },
   rss: {
-    label: "RSS XML",
+    label: "RSS",
     filename: "feed.xml",
     mimeType: "application/rss+xml;charset=utf-8",
+  },
+  atom: {
+    label: "Atom",
+    filename: "atom.xml",
+    mimeType: "application/atom+xml;charset=utf-8",
   },
   markdown: {
     label: "Release MD",
@@ -107,6 +139,7 @@ function presetToMetaState(preset: StudioPreset): MetaFormState {
     repo: preset.meta.repo ?? "",
     liveUrl: preset.meta.liveUrl ?? "",
     siteUrl: preset.meta.siteUrl ?? "",
+    version: preset.meta.version ?? "1.0.0",
   };
 }
 
@@ -197,6 +230,20 @@ export function RoadmapStudio() {
   const [exportFormat, setExportFormat] = useState<ExportFormat>("html");
   const [htmlViewMode, setHtmlViewMode] = useState<HtmlViewMode>("code");
 
+  const [audience, setAudience] = useState<Audience>("public");
+  const [themeConfig, setThemeConfig] = useState<ThemeConfig>({
+    preset: "workbench",
+    radius: "sharp",
+    defaultMode: "light",
+  });
+  const [showValidation, setShowValidation] = useState(false);
+  const [toolsOpen, setToolsOpen] = useState(false);
+  const [toolTab, setToolTab] = useState<ToolTab>("github");
+  const [ghRepoInput, setGhRepoInput] = useState("byteserix/byteserix-roadmap");
+  const [ghBusy, setGhBusy] = useState(false);
+  const [commitsInput, setCommitsInput] = useState(SAMPLE_COMMITS);
+  const [bumpKind, setBumpKind] = useState<SemverBumpKind>("minor");
+
   const [isDragging, setIsDragging] = useState(false);
   const [notice, setNotice] = useState<UploadNotice | null>(null);
 
@@ -210,8 +257,14 @@ export function RoadmapStudio() {
       repo: metaForm.repo.trim() || undefined,
       liveUrl: metaForm.liveUrl.trim() || undefined,
       siteUrl: metaForm.siteUrl.trim() || undefined,
+      version: metaForm.version.trim() || undefined,
     }),
     [metaForm],
+  );
+
+  const validation = useMemo(
+    () => validateRoadpressMarkdown(roadmapMd, changelogMd),
+    [roadmapMd, changelogMd],
   );
 
   const doc = useMemo(
@@ -220,11 +273,21 @@ export function RoadmapStudio() {
         roadmapMarkdown: roadmapMd,
         changelogMarkdown: changelogMd,
         meta: compileMeta,
+        audience,
+        theme: themeConfig,
       }),
-    [roadmapMd, changelogMd, compileMeta],
+    [roadmapMd, changelogMd, compileMeta, audience, themeConfig],
   );
 
-  const bundle = useMemo(() => exportAllBundles(doc), [doc]);
+  const bundle = useMemo(
+    () => exportAllBundles(doc, { theme: themeConfig }),
+    [doc, themeConfig],
+  );
+
+  const releasePayload = useMemo(
+    () => formatGitHubReleasePayload(doc, { bump: bumpKind }),
+    [doc, bumpKind],
+  );
 
   const previewRepo = useMemo(
     () => normalizeRepoSlug(doc.meta.repo),
@@ -409,6 +472,75 @@ export function RoadmapStudio() {
     setTimeout(() => URL.revokeObjectURL(url), 60_000);
   }, [bundle.html]);
 
+  const handleImportGitHub = useCallback(
+    async (kind: "issues" | "releases") => {
+      setGhBusy(true);
+      try {
+        if (kind === "issues") {
+          const issues = await fetchGitHubIssues(ghRepoInput, { state: "all" });
+          const md = issuesToRoadmapMarkdown(issues, {
+            title: `${ghRepoInput} Roadmap`,
+            repo: ghRepoInput,
+          });
+          setRoadmapMd(md);
+          setMetaForm((prev) => ({ ...prev, repo: ghRepoInput }));
+          setSourceTab("roadmap");
+          setActivePresetId(null);
+          setNotice({ tone: "ok", message: `Imported ${issues.length} GitHub issues from ${ghRepoInput}.` });
+        } else {
+          const releases = await fetchGitHubReleases(ghRepoInput);
+          const md = releasesToChangelogMarkdown(releases, `${ghRepoInput} Releases`);
+          setChangelogMd(md);
+          setMetaForm((prev) => ({ ...prev, repo: ghRepoInput }));
+          setSourceTab("changelog");
+          setActivePresetId(null);
+          setNotice({ tone: "ok", message: `Imported ${releases.length} GitHub releases from ${ghRepoInput}.` });
+        }
+      } catch (err) {
+        const msg = err instanceof Error ? err.message : String(err);
+        setNotice({ tone: "err", message: msg });
+      } finally {
+        setGhBusy(false);
+      }
+    },
+    [ghRepoInput],
+  );
+
+  const handleGenerateFromCommits = useCallback(() => {
+    const records: CommitRecord[] = commitsInput
+      .split(/\r?\n/)
+      .map((line) => line.trim())
+      .filter((line) => line.length > 0)
+      .map((line) => {
+        const m = /^([0-9a-f]{7,40})\s+(.+)$/i.exec(line);
+        return m ? { sha: m[1], subject: m[2] } : { sha: "", subject: line };
+      });
+    const suggested = suggestBumpFromCommitRecords(records);
+    const nextVersion = bumpSemver(metaForm.version || "0.1.0", suggested);
+    const generated = generateChangelogFromCommits(records, { version: nextVersion });
+    setChangelogMd((prev) => (prev.trim() ? `${generated}\n${prev}` : generated));
+    setMetaForm((prev) => ({ ...prev, version: nextVersion }));
+    setSourceTab("changelog");
+    setActivePresetId(null);
+    setNotice({
+      tone: "ok",
+      message: `Generated changelog for v${nextVersion.replace(/^v/, "")} (${suggested} bump) and prepended to Changelog.`,
+    });
+  }, [commitsInput, metaForm.version]);
+
+  const handleGenerateFromRoadmap = useCallback(() => {
+    const nextVersion = bumpSemver(metaForm.version || "0.1.0", bumpKind);
+    const generated = generateChangelogFromRoadmap(doc, { version: nextVersion });
+    setChangelogMd((prev) => (prev.trim() ? `${generated}\n${prev}` : generated));
+    setMetaForm((prev) => ({ ...prev, version: nextVersion }));
+    setSourceTab("changelog");
+    setActivePresetId(null);
+    setNotice({
+      tone: "ok",
+      message: `Generated changelog from shipped roadmap tasks for v${nextVersion.replace(/^v/, "")}.`,
+    });
+  }, [bumpKind, doc, metaForm.version]);
+
   const activeWarningCount =
     sourceTab === "roadmap" ? roadmapWarningCount : changelogWarningCount;
 
@@ -449,11 +581,34 @@ export function RoadmapStudio() {
                   value={`${doc.stats.doneTasks}/${doc.stats.totalTasks}`}
                 />
                 <StatPill label="Entries" value={doc.stats.changelogEntries} />
-                <StatPill
-                  label="Warnings"
-                  value={doc.warnings.length}
-                  tone={doc.warnings.length > 0 ? "warn" : "ok"}
-                />
+                <button
+                  type="button"
+                  onClick={() => setShowValidation((v) => !v)}
+                  className="cursor-pointer rounded-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+                >
+                  <StatPill
+                    label="Validate"
+                    value={
+                      validation.valid && validation.warningCount === 0
+                        ? "PASS"
+                        : `${validation.errorCount}E/${validation.warningCount}W`
+                    }
+                    tone={
+                      !validation.valid
+                        ? "err"
+                        : validation.warningCount > 0
+                          ? "warn"
+                          : "ok"
+                    }
+                  />
+                </button>
+                {doc.stats.hiddenPrivateCount ? (
+                  <StatPill
+                    label="Hidden"
+                    value={doc.stats.hiddenPrivateCount}
+                    tone="warn"
+                  />
+                ) : null}
                 <MonoBadge tone="ok" className="py-2 px-2.5">
                   LOCAL · 0 KB SENT
                 </MonoBadge>
@@ -465,6 +620,44 @@ export function RoadmapStudio() {
 
       {/* Main workbench */}
       <div className="mx-auto max-w-[1440px] space-y-4 px-4 py-5 sm:px-6">
+        {showValidation ? (
+          <NoticeBanner
+            tone={!validation.valid ? "err" : validation.warningCount > 0 ? "warn" : "ok"}
+            title={
+              validation.issues.length === 0
+                ? "Markdown Validation: PASS (0 errors, 0 warnings)"
+                : `Markdown Validation: ${validation.errorCount} error(s), ${validation.warningCount} warning(s)`
+            }
+            action={
+              <button
+                type="button"
+                onClick={() => setShowValidation(false)}
+                aria-label="Close validation panel"
+                className="cursor-pointer rounded p-1 text-ink-muted hover:text-ink"
+              >
+                <X className="h-3.5 w-3.5" aria-hidden="true" />
+              </button>
+            }
+          >
+            {validation.issues.length === 0 ? (
+              <p className="text-xs text-ink-secondary">
+                Frontmatter, fenced code blocks, wikilinks, phases, SemVer tokens, and changelog dates are all valid.
+              </p>
+            ) : (
+              <ul className="mt-1 space-y-1 font-mono text-[11px]">
+                {validation.issues.map((issue, i) => (
+                  <li key={`${issue.code}-${issue.line ?? i}-${i}`}>
+                    <span className={issue.severity === "error" ? "font-semibold text-err" : "font-semibold text-warn"}>
+                      [{issue.severity.toUpperCase()}]
+                    </span>{" "}
+                    [{issue.source}{issue.line ? `:${issue.line}` : ""}] ({issue.code}) {issue.message}
+                  </li>
+                ))}
+              </ul>
+            )}
+          </NoticeBanner>
+        ) : null}
+
         {/* Presets bar + Metadata bar */}
         <Pane className="divide-y divide-border overflow-hidden">
           <div className="flex flex-col gap-3 bg-surface-subtle px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
@@ -497,14 +690,131 @@ export function RoadmapStudio() {
               ) : null}
             </div>
 
-            <div className="flex shrink-0 items-center gap-2 font-mono text-[11px] text-ink-muted tabular-nums">
-              <span>{doc.schema}</span>
-              <span className="text-border-strong">·</span>
-              <span>{doc.generatedAt.slice(0, 10)}</span>
+            <div className="flex flex-wrap items-center gap-2">
+              <SegmentedControl<Audience>
+                ariaLabel="Audience visibility"
+                value={audience}
+                onChange={setAudience}
+                options={[
+                  { value: "public", label: "Public" },
+                  { value: "all", label: "Internal" },
+                ]}
+              />
+              <ActionButton
+                variant="secondary"
+                size="sm"
+                onClick={() => setToolsOpen((v) => !v)}
+              >
+                <GitBranch className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                <span>GitHub &amp; Release</span>
+                {toolsOpen ? (
+                  <ChevronUp className="h-3.5 w-3.5" aria-hidden="true" />
+                ) : (
+                  <ChevronDown className="h-3.5 w-3.5" aria-hidden="true" />
+                )}
+              </ActionButton>
             </div>
           </div>
 
-          <div className="grid grid-cols-1 gap-3 bg-surface p-4 sm:grid-cols-2 lg:grid-cols-4">
+          {toolsOpen ? (
+            <div className="space-y-3 bg-bg p-4">
+              <SegmentedControl<ToolTab>
+                ariaLabel="GitHub and Changelog tools"
+                value={toolTab}
+                onChange={setToolTab}
+                options={[
+                  { value: "github", label: "Import GitHub" },
+                  { value: "changelog", label: "Auto Changelog" },
+                  { value: "release", label: "GitHub Release" },
+                ]}
+              />
+              {toolTab === "github" ? (
+                <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
+                  <input
+                    type="text"
+                    value={ghRepoInput}
+                    onChange={(e) => setGhRepoInput(e.target.value)}
+                    placeholder="owner/repo (e.g. byteserix/byteserix-roadmap)"
+                    className="h-8 flex-1 rounded-md border border-border bg-surface px-2.5 font-mono text-xs text-ink focus:border-border-strong focus:outline-none"
+                  />
+                  <div className="flex flex-wrap gap-2">
+                    <ActionButton
+                      variant="secondary"
+                      size="sm"
+                      disabled={ghBusy}
+                      onClick={() => void handleImportGitHub("issues")}
+                    >
+                      {ghBusy ? "Loading..." : "Import Issues"}
+                    </ActionButton>
+                    <ActionButton
+                      variant="secondary"
+                      size="sm"
+                      disabled={ghBusy}
+                      onClick={() => void handleImportGitHub("releases")}
+                    >
+                      {ghBusy ? "Loading..." : "Import Releases"}
+                    </ActionButton>
+                  </div>
+                </div>
+              ) : toolTab === "changelog" ? (
+                <div className="space-y-2">
+                  <textarea
+                    value={commitsInput}
+                    onChange={(e) => setCommitsInput(e.target.value)}
+                    rows={4}
+                    spellCheck={false}
+                    aria-label="Conventional commits input"
+                    className="w-full resize-y rounded-md border border-border bg-surface p-2.5 font-mono text-xs text-ink focus:border-border-strong focus:outline-none"
+                  />
+                  <div className="flex flex-wrap items-center gap-2">
+                    <SegmentedControl<SemverBumpKind>
+                      ariaLabel="SemVer bump type"
+                      value={bumpKind}
+                      onChange={setBumpKind}
+                      options={[
+                        { value: "patch", label: "Patch" },
+                        { value: "minor", label: "Minor" },
+                        { value: "major", label: "Major" },
+                      ]}
+                    />
+                    <ActionButton
+                      variant="secondary"
+                      size="sm"
+                      onClick={handleGenerateFromCommits}
+                    >
+                      Generate from Commits
+                    </ActionButton>
+                    <ActionButton
+                      variant="secondary"
+                      size="sm"
+                      onClick={handleGenerateFromRoadmap}
+                    >
+                      Generate from Done Tasks
+                    </ActionButton>
+                  </div>
+                </div>
+              ) : (
+                <div className="space-y-2">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <MonoBadge tone="accent">{releasePayload.tag_name}</MonoBadge>
+                      <span className="font-mono text-xs text-ink">{releasePayload.name}</span>
+                    </div>
+                    <CopyButton
+                      text={JSON.stringify(releasePayload, null, 2)}
+                      label="Copy Payload JSON"
+                      size="sm"
+                    />
+                  </div>
+                  <pre className="max-h-40 overflow-auto rounded-md border border-border bg-surface p-3 font-mono text-[11px] text-ink">
+                    <code>{releasePayload.body}</code>
+                  </pre>
+                </div>
+              )}
+            </div>
+          ) : null}
+
+          <div className="grid grid-cols-1 gap-3 bg-surface p-4 sm:grid-cols-2 lg:grid-cols-5">
             <div className="space-y-1">
               <label
                 htmlFor="studio-meta-title"
@@ -571,6 +881,24 @@ export function RoadmapStudio() {
                 value={metaForm.siteUrl}
                 onChange={(e) => handleMetaChange("siteUrl", e.target.value)}
                 placeholder="https://example.com"
+                spellCheck={false}
+                className="h-8 w-full rounded-md border border-border bg-bg px-2.5 font-mono text-xs text-ink placeholder:text-ink-muted focus:border-border-strong focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-0 focus-visible:outline-accent"
+              />
+            </div>
+
+            <div className="space-y-1">
+              <label
+                htmlFor="studio-meta-version"
+                className="block font-mono text-[10px] font-medium uppercase tracking-[0.05em] text-ink-muted"
+              >
+                Version (SemVer)
+              </label>
+              <input
+                id="studio-meta-version"
+                type="text"
+                value={metaForm.version}
+                onChange={(e) => handleMetaChange("version", e.target.value)}
+                placeholder="1.0.0"
                 spellCheck={false}
                 className="h-8 w-full rounded-md border border-border bg-bg px-2.5 font-mono text-xs text-ink placeholder:text-ink-muted focus:border-border-strong focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-0 focus-visible:outline-accent"
               />
@@ -808,6 +1136,7 @@ export function RoadmapStudio() {
                       { value: "html", label: EXPORT_META.html.label },
                       { value: "json", label: EXPORT_META.json.label },
                       { value: "rss", label: EXPORT_META.rss.label },
+                      { value: "atom", label: EXPORT_META.atom.label },
                       { value: "markdown", label: EXPORT_META.markdown.label },
                     ]}
                   />
@@ -828,18 +1157,50 @@ export function RoadmapStudio() {
                   </div>
                 </div>
 
-                {/* Secondary HTML preview controls */}
+                {/* Secondary HTML preview & theme controls */}
                 {exportFormat === "html" ? (
                   <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border bg-surface-subtle px-4 py-2">
-                    <SegmentedControl<HtmlViewMode>
-                      ariaLabel="HTML output view"
-                      value={htmlViewMode}
-                      onChange={setHtmlViewMode}
-                      options={[
-                        { value: "code", label: "Code" },
-                        { value: "rendered", label: "Rendered HTML" },
-                      ]}
-                    />
+                    <div className="flex flex-wrap items-center gap-2">
+                      <SegmentedControl<HtmlViewMode>
+                        ariaLabel="HTML output view"
+                        value={htmlViewMode}
+                        onChange={setHtmlViewMode}
+                        options={[
+                          { value: "code", label: "Code" },
+                          { value: "rendered", label: "Rendered" },
+                        ]}
+                      />
+                      <select
+                        aria-label="HTML Theme Preset"
+                        value={themeConfig.preset}
+                        onChange={(e) =>
+                          setThemeConfig((prev) => ({
+                            ...prev,
+                            preset: e.target.value as ThemePresetId,
+                          }))
+                        }
+                        className="h-7 rounded border border-border bg-surface px-2 font-mono text-[11px] text-ink focus:outline-none"
+                      >
+                        {Object.values(THEME_PRESETS).map((tp) => (
+                          <option key={tp.id} value={tp.id}>
+                            {tp.label}
+                          </option>
+                        ))}
+                      </select>
+                      <input
+                        type="text"
+                        value={themeConfig.accent ?? ""}
+                        onChange={(e) =>
+                          setThemeConfig((prev) => ({
+                            ...prev,
+                            accent: e.target.value.trim() || undefined,
+                          }))
+                        }
+                        placeholder="#hex"
+                        aria-label="Custom accent hex color"
+                        className="h-7 w-20 rounded border border-border bg-surface px-2 font-mono text-[11px] text-ink focus:outline-none"
+                      />
+                    </div>
 
                     <ActionButton
                       variant="secondary"

@@ -44,6 +44,14 @@ const ARTIFACTS = [
     download: false,
   },
   {
+    href: "/generated/atom.xml",
+    filename: "atom.xml",
+    format: "Atom 1.0 XML",
+    detail: "Atom feed with categories & ISO-8601 dates",
+    icon: Rss,
+    download: false,
+  },
+  {
     href: "/generated/RELEASE.md",
     filename: "RELEASE.md",
     format: "Release Markdown",
@@ -51,6 +59,13 @@ const ARTIFACTS = [
     icon: FileText,
     download: false,
   },
+] as const;
+
+const API_ENDPOINTS = [
+  { href: "/api/roadmap", label: "GET /api/roadmap", note: "JSON · filter status/category" },
+  { href: "/api/changelog", label: "GET /api/changelog", note: "JSON · filter version/category" },
+  { href: "/api/feed/rss", label: "GET /api/feed/rss", note: "RSS 2.0 XML" },
+  { href: "/api/feed/atom", label: "GET /api/feed/atom", note: "Atom 1.0 XML" },
 ] as const;
 
 export default function HomePage() {
@@ -131,7 +146,7 @@ export default function HomePage() {
               </span>
             </div>
 
-            <div className="grid grid-cols-1 gap-px overflow-hidden rounded-lg border border-border bg-border sm:grid-cols-2 lg:grid-cols-4">
+            <div className="grid grid-cols-1 gap-px overflow-hidden rounded-lg border border-border bg-border sm:grid-cols-2 lg:grid-cols-5">
               {ARTIFACTS.map((artifact) => {
                 const Icon = artifact.icon;
                 return (
@@ -166,6 +181,25 @@ export default function HomePage() {
                   </a>
                 );
               })}
+            </div>
+
+            <div className="mt-4 flex flex-wrap items-center gap-2">
+              <span className="font-mono text-[10px] font-semibold uppercase tracking-[0.06em] text-ink-muted">
+                Live API &amp; Feeds:
+              </span>
+              {API_ENDPOINTS.map((ep) => (
+                <a
+                  key={ep.href}
+                  href={ep.href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  title={ep.note}
+                  className="inline-flex items-center gap-1 rounded border border-border bg-surface px-2 py-1 font-mono text-[11px] text-ink-secondary transition-colors hover:border-accent hover:text-accent"
+                >
+                  <span>{ep.label}</span>
+                  <ArrowUpRight className="h-3 w-3 shrink-0" aria-hidden="true" />
+                </a>
+              ))}
             </div>
           </div>
         </div>

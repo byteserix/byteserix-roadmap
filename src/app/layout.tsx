@@ -38,7 +38,7 @@ export const metadata: Metadata = {
     template: "%s · ByteSerix",
   },
   description:
-    "Local-first CLI and browser studio that compiles Obsidian Markdown roadmaps and changelogs into standalone HTML, roadpress/v1 JSON, RSS 2.0, and GitHub Release notes.",
+    "Local-first CLI and browser studio that compiles Obsidian Markdown roadmaps and changelogs into standalone HTML, roadpress/v1 JSON, RSS 2.0, Atom 1.0, and GitHub Release notes.",
 };
 
 export default function RootLayout({
@@ -61,7 +61,7 @@ export default function RootLayout({
           <main className="flex-1">{children}</main>
           <SuiteFooter
             appId="roadmap"
-            moduleLabel="Roadpress v1.0"
+            moduleLabel="Roadpress v2.0"
             repoUrl="https://github.com/byteserix/byteserix-roadmap"
           />
         </ThemeProvider>

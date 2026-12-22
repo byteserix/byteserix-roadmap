@@ -71,9 +71,21 @@ export function RoadmapBoard({
   className,
 }: RoadmapBoardProps) {
   const [filter, setFilter] = useState<RoadmapFilter>("all");
+  const [categoryFilter, setCategoryFilter] = useState<string>("all");
   const [search, setSearch] = useState("");
 
   const query = search.trim().toLowerCase();
+
+  const availableCategories = useMemo(() => {
+    const counts = new Map<string, number>();
+    for (const phase of phases) {
+      if (phase.category) counts.set(phase.category, (counts.get(phase.category) ?? 0) + 1);
+      for (const item of phase.items) {
+        if (item.category) counts.set(item.category, (counts.get(item.category) ?? 0) + 1);
+      }
+    }
+    return Array.from(counts.entries()).sort((a, b) => a[0].localeCompare(b[0]));
+  }, [phases]);
 
   const filteredPhases = useMemo(() => {
     return phases
@@ -81,13 +93,17 @@ export function RoadmapBoard({
         const items = phase.items.filter((item) => {
           if (filter === "done" && !item.done) return false;
           if (filter === "open" && item.done) return false;
+          if (categoryFilter !== "all" && item.category !== categoryFilter && phase.category !== categoryFilter) {
+            return false;
+          }
           return matchesQuery(item, phase, query);
         });
         return { phase, items };
       })
       .filter(({ items, phase }) => {
         if (items.length > 0) return true;
-        if (!query && filter === "all") return true;
+        if (!query && filter === "all" && categoryFilter === "all") return true;
+        if (categoryFilter !== "all" && phase.category === categoryFilter && filter === "all") return true;
         if (
           query &&
           filter === "all" &&
@@ -99,7 +115,7 @@ export function RoadmapBoard({
         }
         return false;
       });
-  }, [phases, filter, query]);
+  }, [phases, filter, categoryFilter, query]);
 
   const visibleTaskCount = useMemo(
     () => filteredPhases.reduce((acc, entry) => acc + entry.items.length, 0),
@@ -107,7 +123,7 @@ export function RoadmapBoard({
   );
 
   const clampedPercent = Math.max(0, Math.min(100, stats.progressPercent));
-  const hasActiveFilters = filter !== "all" || query.length > 0;
+  const hasActiveFilters = filter !== "all" || categoryFilter !== "all" || query.length > 0;
 
   return (
     <div className={className ? `space-y-4 ${className}` : "space-y-4"}>
@@ -193,6 +209,45 @@ export function RoadmapBoard({
         </div>
       </div>
 
+      {availableCategories.length > 0 ? (
+        <div
+          role="group"
+          aria-label="Filter roadmap by category"
+          className="flex flex-wrap items-center gap-1.5"
+        >
+          <button
+            type="button"
+            onClick={() => setCategoryFilter("all")}
+            aria-pressed={categoryFilter === "all"}
+            className={[
+              "inline-flex h-6 cursor-pointer items-center rounded border px-2 font-mono text-[10px] font-medium uppercase tracking-[0.04em] transition-colors",
+              categoryFilter === "all"
+                ? "border-accent bg-accent-soft text-accent"
+                : "border-border bg-surface text-ink-muted hover:border-border-strong hover:text-ink",
+            ].join(" ")}
+          >
+            All Categories
+          </button>
+          {availableCategories.map(([cat, count]) => (
+            <button
+              key={cat}
+              type="button"
+              onClick={() => setCategoryFilter(cat)}
+              aria-pressed={categoryFilter === cat}
+              className={[
+                "inline-flex h-6 cursor-pointer items-center gap-1 rounded border px-2 font-mono text-[10px] font-medium uppercase tracking-[0.04em] transition-colors",
+                categoryFilter === cat
+                  ? "border-accent bg-accent-soft text-accent"
+                  : "border-border bg-surface text-ink-secondary hover:border-border-strong hover:text-ink",
+              ].join(" ")}
+            >
+              <span>{cat}</span>
+              <span className="tabular-nums opacity-70">{count}</span>
+            </button>
+          ))}
+        </div>
+      ) : null}
+
       {hasActiveFilters ? (
         <div className="flex items-center justify-between gap-2 font-mono text-[11px] text-ink-muted tabular-nums">
           <span>
@@ -203,6 +258,7 @@ export function RoadmapBoard({
             type="button"
             onClick={() => {
               setFilter("all");
+              setCategoryFilter("all");
               setSearch("");
             }}
             className="cursor-pointer font-mono text-[11px] font-medium text-accent hover:underline"
@@ -251,6 +307,12 @@ export function RoadmapBoard({
                         {phase.title}
                       </h3>
                       <MonoBadge tone={statusMeta.tone}>{statusMeta.label}</MonoBadge>
+                      {phase.category ? (
+                        <MonoBadge tone="info">{phase.category}</MonoBadge>
+                      ) : null}
+                      {phase.visibility === "private" || phase.visibility === "internal" ? (
+                        <MonoBadge tone="warn">{phase.visibility}</MonoBadge>
+                      ) : null}
                     </div>
 
                     <div className="flex shrink-0 items-center gap-3">
@@ -309,8 +371,17 @@ export function RoadmapBoard({
                           </span>
                         </div>
 
-                        {item.commits.length > 0 ? (
+                        {item.commits.length > 0 || item.category || item.issueNumber || item.visibility === "private" || item.visibility === "internal" ? (
                           <div className="flex shrink-0 flex-wrap items-center gap-1 pl-7 sm:justify-end sm:pl-0">
+                            {item.category ? <MonoBadge tone="info">{item.category}</MonoBadge> : null}
+                            {item.visibility === "private" || item.visibility === "internal" ? (
+                              <MonoBadge tone="warn">{item.visibility}</MonoBadge>
+                            ) : null}
+                            {item.issueNumber ? (
+                              <span className="inline-flex items-center rounded border border-border bg-surface-subtle px-1.5 py-0.5 font-mono text-[10px] text-ink-muted tabular-nums">
+                                #{item.issueNumber}
+                              </span>
+                            ) : null}
                             {item.commits.map((sha) => (
                               <CommitPill key={sha} sha={sha} repo={repo} />
                             ))}

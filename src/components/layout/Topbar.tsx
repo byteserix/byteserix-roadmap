@@ -10,12 +10,17 @@ import { MonoBadge } from "@/components/ui/Primitives";
 const NAV_LINKS = [
   { href: "/", label: "Showcase" },
   { href: "/studio", label: "Studio" },
-  { href: "/cli", label: "CLI" },
+  { href: "/cli", label: "CLI & API" },
 ] as const;
 
 export function Topbar() {
   const pathname = usePathname();
   const { theme, mounted, toggleTheme } = useTheme();
+
+  const isActive = (href: string): boolean =>
+    href === "/"
+      ? pathname === "/"
+      : pathname === href || pathname.startsWith(`${href}/`);
 
   return (
     <header className="sticky top-0 z-40 border-b border-border bg-surface">
@@ -34,12 +39,9 @@ export function Topbar() {
             </MonoBadge>
           </Link>
 
-          <nav aria-label="Primary" className="flex items-center gap-1">
+          <nav aria-label="Primary" className="hidden items-center gap-1 md:flex">
             {NAV_LINKS.map((item) => {
-              const active =
-                item.href === "/"
-                  ? pathname === "/"
-                  : pathname === item.href || pathname.startsWith(`${item.href}/`);
+              const active = isActive(item.href);
               return (
                 <Link
                   key={item.href}
@@ -70,7 +72,7 @@ export function Topbar() {
             target="_blank"
             rel="noopener noreferrer"
             aria-label="ByteSerix Hub (opens in new tab)"
-            className="inline-flex h-8 items-center gap-1 rounded-md border border-transparent px-2 text-xs font-medium text-ink-secondary transition-colors hover:border-border hover:bg-surface-subtle hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+            className="hidden h-8 items-center gap-1 rounded-md border border-transparent px-2 text-xs font-medium text-ink-secondary transition-colors hover:border-border hover:bg-surface-subtle hover:text-ink sm:inline-flex focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
           >
             <span className="hidden md:inline">Hub</span>
             <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
@@ -113,6 +115,39 @@ export function Topbar() {
           </button>
         </div>
       </div>
+
+      <nav
+        aria-label="Mobile navigation"
+        className="flex flex-wrap items-center gap-1 border-t border-border bg-bg px-3 py-1.5 md:hidden"
+      >
+        {NAV_LINKS.map((item) => {
+          const active = isActive(item.href);
+          return (
+            <Link
+              key={item.href}
+              href={item.href}
+              aria-current={active ? "page" : undefined}
+              className={[
+                "rounded-md border px-2.5 py-1 text-[11px] font-medium whitespace-nowrap transition-colors",
+                active
+                  ? "border-border-strong bg-surface text-ink"
+                  : "border-transparent text-ink-secondary hover:text-ink",
+              ].join(" ")}
+            >
+              {item.label}
+            </Link>
+          );
+        })}
+        <a
+          href="https://byteserix-hub.vercel.app"
+          target="_blank"
+          rel="noopener noreferrer"
+          className="ml-auto inline-flex items-center gap-1 px-2 py-1 text-[11px] text-ink-secondary hover:text-ink sm:hidden"
+        >
+          <span>Hub</span>
+          <ArrowUpRight className="h-3 w-3" aria-hidden="true" />
+        </a>
+      </nav>
     </header>
   );
 }
