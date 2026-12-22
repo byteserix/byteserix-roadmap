@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<feed xmlns="http://www.w3.org/2005/Atom">
+  <title>ByteSerix Hub &amp; DevToolbox Changelog</title>
+  <subtitle>Public roadmap and changelog feed for ByteSerix Hub &amp; DevToolbox.</subtitle>
+  <id>https://byteserix-roadmap.vercel.app/</id>
+  <link href="https://byteserix-roadmap.vercel.app/" rel="alternate" type="text/html" />
+  <link href="https://byteserix-roadmap.vercel.app/atom.xml" rel="self" type="application/atom+xml" />
+  <updated>2026-12-21T00:00:00Z</updated>
+  <author>
+    <name>ByteSerix Hub &amp; DevToolbox</name>
+  </author>
+  <entry>
+    <title>2026-12-21 — v1.0 MVP Tamamlandı</title>
+    <id>https://byteserix-roadmap.vercel.app/#2026-12-21-v1-0-mvp-tamamlandi</id>
+    <link href="https://byteserix-roadmap.vercel.app/#2026-12-21-v1-0-mvp-tamamlandi" rel="alternate" type="text/html" />
+    <updated>2026-12-21T00:00:00Z</updated>
+    <category term="added" label="Added" />
+    <category term="decisions" label="Decisions" />
+    <category term="notes" label="Notes" />
+    <summary type="text">Tamamlananlar:
+- 8 Atomic Commit &amp; GitHub Push (main): https://github.com/byteserix/byteserix-hub
+- 30f90c6 — chore: scaffold byteserix-hub with Next.js, TypeScript, Tailwind, and Vitest
+- 083d0be — feat(core): define ByteSerix design tokens and DevToolbox registry
+- 6508b83 — feat(hub): implement ByteSerix design system, hub pages, workbench shell, and Ctrl+K palette
+- af0f2c5 — feat(engines): add pure client-side engines and Vitest suites for all 8 DevToolbox tools
+- afc477e — feat(tools): add UI for Format Converter, JWT Inspector, Regex Tester, and Cron Builder
+- 41d6ea8 — feat(tools): add UI for Encoder, Generators, Text/JSON Diff, and Timestamp Converter
+- 5d7c4b4 — fix(tools): resolve RegexTool hydration mismatch, Timestamp microsecond label, and duplicate page titles
+- dd99dc7 — docs: add README and MIT license for ByteSerix Hub
+- Doğrulama Kapıları:
+- pnpm typecheck (tsc --noEmit): 0 hata
+- pnpm lint (eslint): 0 hata, 0 uyarı
+- pnpm test (vitest run): 8/8 dosya, 38/38 test geçti
+- pnpm build (next build): 14/14 statik sayfa üretildi
+- Canlı Tarayıcı QA (http://localhost:3000): Light (Drafting Paper) &amp; Dark (Carbon Bench) temaları, Ctrl+K komut paleti, /tools/jwt örnek doğrulama ve 11 rotanın tamamında sıfır yatay taşma ve sıfır konsol/hydration hatası doğrulandı.
+- Düzeltmeler (QA Sonrası):
+- /tools/regex içinde SSR/client performance.now() kaynaklı React #418 hydration uyuşmazlığı mounted guard ile giderildi.
+- /tools/timestamp kartlarında CSS uppercase nedeniyle Unix µs -&gt; UNIX ΜS çakışması UNIX (µs) (lowercase µs) olarak düzeltildi.
+- /tools/encode, /tools/generators, /tools/diff ve /tools/timestamp sayfalarında çift ByteSerix &lt;title&gt; eki kaldırıldı.
+- Dokümantasyon &amp; Lisans: Depo köküne README.md ve MIT LICENSE eklendi.
+- Canlı Yayın (Vercel — byte-serix):
+- Production URL: https://byteserix-hub.vercel.app
+- Deployment: https://byteserix-19utpdjye-byte-serix.vercel.app (READY, 58s, iad1, 14/14 statik sayfa)
+- Not: Otomatik git push deploy için GitHub&apos;da Vercel App (https://github.com/apps/vercel) kurulabilir.
+Alınan Kararlar:
+- Tüm araçlarda sıfır sunucu iletişimi (LOCAL · 0 KB SENT) ilkesi korundu.
+- Kriptografik işlemler ek kütüphane yerine globalThis.crypto / crypto.subtle üzerinden yürütüldü.
+- Arayüz metinleri teknik İngilizce, Obsidian HQ ve çalışma notları Türkçe tutuldu.
+Sonraki Adım:
+- Vercel veya benzeri statik/edge platforma canlı deploy, ardından Faz 2 (PWA/offline, URL #hash paylaşımı, dosya sürükle-bırak).</summary>
+  </entry>
+</feed>

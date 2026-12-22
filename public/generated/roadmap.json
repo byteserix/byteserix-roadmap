@@ -407,7 +407,8 @@
               "done": true,
               "commits": [],
               "links": [],
-              "line": 37
+              "line": 37,
+              "issueNumber": 418
             },
             {
               "id": "2026-12-21-v1-0-mvp-tamamlandi-added-1-18",

@@ -413,6 +413,20 @@
       flex-wrap: wrap;
       gap: 12px;
     }
+    :root {
+      --bg: #F5F4F0;
+      --accent: #E04F16;
+      --accent-soft: rgba(224, 79, 22, 0.1);
+      --radius-card: 2px;
+      --radius-btn: 3px;
+    }
+    html.dark {
+      --bg: #0E0F11;
+      --accent: #F25F29;
+      --accent-soft: rgba(242, 95, 41, 0.14);
+    }
+    .phase-card, .cl-card, .kpi-grid { border-radius: var(--radius-card); }
+    .btn, .tag-pill, .status-badge, .cat-badge, .commit-pill { border-radius: var(--radius-btn); }
   </style>
 </head>
 <body>
